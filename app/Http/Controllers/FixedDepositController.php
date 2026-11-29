@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Account;
+use App\Models\Customer;
 use App\Models\FixedDeposit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -11,24 +12,56 @@ use Carbon\Carbon;
 
 class FixedDepositController extends Controller
 {
-    // Display customer's fixed deposits
+    // Display fixed deposits based on user role
     public function index()
     {
-        $customer = auth()->user()->customer;
+        $user = auth()->user();
 
-        if (!$customer) {
-            abort(403, 'Customer profile not found.');
+        // Staff and admins can view all customers' deposits
+        if (in_array($user->role, ['admin', 'staff'])) {
+
+            // Process all matured deposits before displaying them
+            $customerIds = FixedDeposit::where('status', 'active')
+                ->whereDate('maturity_date', '<=', Carbon::today())
+                ->distinct()
+                ->pluck('customer_id');
+
+            foreach ($customerIds as $customerId) {
+                $this->processMaturedDeposits($customerId);
+            }
+
+            $fixedDeposits = FixedDeposit::with(['account', 'customer'])
+                ->latest()
+                ->get();
+
+            $isStaffView = true;
+
+        } elseif ($user->role === 'customer') {
+
+            // Customers can only view their own deposits
+            $customer = $user->customer;
+
+            if (!$customer) {
+                abort(403, 'Customer profile not found.');
+            }
+
+            $this->processMaturedDeposits($customer->id);
+
+            $fixedDeposits = FixedDeposit::where('customer_id', $customer->id)
+                ->with('account')
+                ->latest()
+                ->get();
+
+            $isStaffView = false;
+
+        } else {
+            abort(403, 'You are not authorized to view fixed deposits.');
         }
 
-        // Complete deposits that have reached maturity
-        $this->processMaturedDeposits($customer->id);
-
-        $fixedDeposits = FixedDeposit::where('customer_id', $customer->id)
-            ->with('account')
-            ->latest()
-            ->get();
-
-        return view('fixed-deposits.index', compact('fixedDeposits'));
+        return view('fixed-deposits.index', compact(
+            'fixedDeposits',
+            'isStaffView'
+        ));
     }
 
     // Display fixed deposit creation form
@@ -64,12 +97,11 @@ class FixedDepositController extends Controller
 
         $interestRate = 8.00;
 
-        $account = DB::transaction(function () use (
+        DB::transaction(function () use (
             $validated,
             $customer,
             $interestRate
         ) {
-            // Lock the account to prevent simultaneous deductions
             $account = Account::where('id', $validated['account_id'])
                 ->where('customer_id', $customer->id)
                 ->lockForUpdate()
@@ -105,7 +137,6 @@ class FixedDepositController extends Controller
             // Deduct the deposit amount from the account
             $account->decrement('balance', $principal);
 
-            // Create the fixed deposit
             FixedDeposit::create([
                 'customer_id' => $customer->id,
                 'account_id' => $account->id,
@@ -119,8 +150,6 @@ class FixedDepositController extends Controller
                 'maturity_amount' => $maturityAmount,
                 'status' => 'active',
             ]);
-
-            return $account;
         });
 
         return redirect()
@@ -138,7 +167,6 @@ class FixedDepositController extends Controller
 
         foreach ($deposits as $deposit) {
             DB::transaction(function () use ($deposit) {
-
                 $lockedDeposit = FixedDeposit::where('id', $deposit->id)
                     ->lockForUpdate()
                     ->first();

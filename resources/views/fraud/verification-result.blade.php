@@ -1,68 +1,227 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Verification Result - BankShield</title>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Verification Result | BankShield</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            background: #f3f5f8;
             min-height: 100vh;
             margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            color: #17243b;
         }
 
-        .container {
+        .result-card {
+            width: 100%;
+            max-width: 460px;
             background: white;
-            padding: 35px;
-            border-radius: 12px;
-            width: 90%;
-            max-width: 430px;
+            border: 1px solid #e8eaf0;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 12px 40px rgba(20,35,55,.08);
             text-align: center;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
         }
 
-        h2 {
-            color: #173b67;
+        .brand-header {
+            background: #14243d;
+            padding: 25px;
+            color: white;
         }
 
-        .success {
-            color: #15803d;
+        .brand-mark {
+            width: 44px;
+            height: 44px;
+            margin: 0 auto 11px;
+            border: 1px solid rgba(205,177,119,.65);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #d4b878;
+            font-size: 22px;
         }
 
-        .danger {
-            color: #dc2626;
+        .brand-name {
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .brand-subtitle {
+            font-size: 10px;
+            color: #c4cad4;
+            letter-spacing: 2px;
+            margin-top: 7px;
+        }
+
+        .content {
+            padding: 38px 30px;
+        }
+
+        .result-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .success-icon {
+            background: #e5f3eb;
+            color: #267451;
+        }
+
+        .danger-icon {
+            background: #faeaea;
+            color: #b04444;
+        }
+
+        h1 {
+            font-size: 23px;
+            margin: 0 0 13px;
+        }
+
+        .success-title {
+            color: #267451;
+        }
+
+        .danger-title {
+            color: #ad4141;
+        }
+
+        .description {
+            color: #778192;
+            font-size: 13px;
+            line-height: 1.8;
+            margin: 0 0 20px;
+        }
+
+        .status-box {
+            border-radius: 9px;
+            padding: 16px;
+            margin: 20px 0;
+            font-size: 13px;
+            line-height: 1.7;
+            text-align: left;
+        }
+
+        .success-box {
+            background: #eff7f2;
+            border: 1px solid #d9eadf;
+            color: #356a4c;
+        }
+
+        .danger-box {
+            background: #fff4f2;
+            border: 1px solid #f0d9d5;
+            color: #9d4940;
+        }
+
+        .status-label {
+            display: block;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .closing {
+            color: #8a929e;
+            font-size: 12px;
+            line-height: 1.7;
+            margin-top: 23px;
+        }
+
+        .footer {
+            background: #fafbfc;
+            border-top: 1px solid #edf0f3;
+            padding: 16px;
+            color: #9299a5;
+            font-size: 10px;
+            letter-spacing: .5px;
+        }
+
+        @media(max-width:480px) {
+            .content {
+                padding: 30px 20px;
+            }
         }
     </style>
 </head>
+
 <body>
 
-<div class="container">
+<div class="result-card">
 
-    @if($fraudLog->status === 'confirmed')
+    <div class="brand-header">
+        <div class="brand-mark">◆</div>
+        <div class="brand-name">BANKSHIELD</div>
+        <div class="brand-subtitle">SECURE BANKING</div>
+    </div>
 
-        <h2 class="success">Transaction Confirmed</h2>
+    <div class="content">
 
-        <p>You confirmed that this transaction was made by you.</p>
+        @if($fraudLog->status === 'confirmed')
 
-        <p>Your account remains active.</p>
+            <div class="result-icon success-icon">✓</div>
 
-    @else
+            <h1 class="success-title">Transaction Confirmed</h1>
 
-        <h2 class="danger">Transaction Denied</h2>
+            <p class="description">
+                Your verification has been successfully recorded.
+                Thank you for confirming this transaction.
+            </p>
 
-        <p>You reported that this transaction was not made by you.</p>
+            <div class="status-box success-box">
+                <span class="status-label">Account Security Status</span>
+                Your account remains active. No further action is required for this verification.
+            </div>
 
-        <p>Your account has been frozen for security.</p>
+        @else
 
-        <p>Please contact bank support for further assistance.</p>
+            <div class="result-icon danger-icon">!</div>
 
-    @endif
+            <h1 class="danger-title">Transaction Denied</h1>
 
-    <p>Thank you for using BankShield.</p>
+            <p class="description">
+                Your report has been recorded. You indicated that
+                this transaction was not authorized by you.
+            </p>
+
+            <div class="status-box danger-box">
+                <span class="status-label">Security Action</span>
+                Your account has been frozen for security.
+                Please contact bank support for further assistance.
+            </div>
+
+        @endif
+
+        <p class="closing">
+            Thank you for helping keep your account secure.<br>
+            BankShield Security Team
+        </p>
+
+    </div>
+
+    <div class="footer">
+        BANKSHIELD · SECURE BANKING EXPERIENCE
+    </div>
 
 </div>
 

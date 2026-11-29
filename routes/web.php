@@ -121,11 +121,17 @@ Route::middleware('staff')->group(function () {
 
 // Fixed Deposit Routes
 // Customers can access only their own deposits
-Route::middleware('customer')->group(function () {
+// Fixed Deposit Routes
 
+// Customers, staff, and admins can access the deposit list.
+// The controller filters deposits according to the user's role.
+Route::middleware('auth')->group(function () {
     Route::get('/fixed-deposits', [FixedDepositController::class, 'index'])
         ->name('fixed-deposits.index');
+});
 
+// Only customers can create fixed deposits.
+Route::middleware('customer')->group(function () {
     Route::get('/fixed-deposits/create', [FixedDepositController::class, 'create'])
         ->name('fixed-deposits.create');
 
