@@ -10,6 +10,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\StaffAuthController;
 use App\Http\Controllers\FixedDepositController;
+use App\Http\Controllers\LoanController;
 
 // Homepage
 Route::get('/', function () {
@@ -60,8 +61,7 @@ Route::post('/staff/logout', [StaffAuthController::class, 'logout'])
 Route::resource('saved-receivers', SavedReceiverController::class)
     ->except(['show']);
 
-// Customer and Account Management
-// Admin and Staff access
+// Admin and Staff Routes
 Route::middleware('staff')->group(function () {
 
     // Customer Routes
@@ -117,26 +117,58 @@ Route::middleware('staff')->group(function () {
 
     Route::post('/accounts/check-fraud', [AccountController::class, 'checkFraud'])
         ->name('accounts.check-fraud');
+
+    // Loan Application Routes - Staff Review
+    Route::get('/staff/loan-applications', [LoanController::class, 'staffIndex'])
+        ->name('staff.loan-applications.index');
+
+    Route::get('/staff/loan-applications/{id}', [LoanController::class, 'staffShow'])
+        ->name('staff.loan-applications.show');
+
+    Route::post('/staff/loan-applications/{id}/approve', [LoanController::class, 'approve'])
+        ->name('staff.loan-applications.approve');
+
+    Route::post('/staff/loan-applications/{id}/reject', [LoanController::class, 'reject'])
+        ->name('staff.loan-applications.reject');
+
+    // Staff: Download loan documents
+    Route::get('/staff/loan-applications/documents/{id}/download', [LoanController::class, 'downloadDocument'])
+        ->name('staff.loan-applications.documents.download');
 });
 
 // Fixed Deposit Routes
-// Customers can access only their own deposits
-// Fixed Deposit Routes
-
-// Customers, staff, and admins can access the deposit list.
-// The controller filters deposits according to the user's role.
 Route::middleware('auth')->group(function () {
     Route::get('/fixed-deposits', [FixedDepositController::class, 'index'])
         ->name('fixed-deposits.index');
 });
 
-// Only customers can create fixed deposits.
+// Only customers can create fixed deposits
 Route::middleware('customer')->group(function () {
     Route::get('/fixed-deposits/create', [FixedDepositController::class, 'create'])
         ->name('fixed-deposits.create');
 
     Route::post('/fixed-deposits', [FixedDepositController::class, 'store'])
         ->name('fixed-deposits.store');
+});
+
+// Loan Application Routes - Customers
+Route::middleware('customer')->group(function () {
+
+    Route::get('/loan-applications', [LoanController::class, 'index'])
+        ->name('loan-applications.index');
+
+    Route::get('/loan-applications/create', [LoanController::class, 'create'])
+        ->name('loan-applications.create');
+
+    Route::post('/loan-applications', [LoanController::class, 'store'])
+        ->name('loan-applications.store');
+
+    Route::get('/loan-applications/{id}', [LoanController::class, 'show'])
+        ->name('loan-applications.show');
+
+    // Customer: Download own loan documents
+    Route::get('/loan-applications/documents/{id}/download', [LoanController::class, 'downloadDocument'])
+        ->name('loan-applications.documents.download');
 });
 
 // Fraud Verification Routes
