@@ -14,6 +14,12 @@ use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\FixedDepositController;
 
 // =====================================
+// Temporary F16 Demo Routes
+// =====================================
+
+require __DIR__.'/f16-demo.php';
+
+// =====================================
 // Homepage
 // =====================================
 
@@ -92,12 +98,11 @@ Route::resource('saved-receivers', SavedReceiverController::class)
     ->except(['show']);
 
 // =====================================
-// Admin and Staff Protected Routes
+// F16 - Staff Live Support Chat
+// Normal staff + temporary local demo
 // =====================================
 
-Route::middleware('staff')->group(function () {
-
-    // F16 - Staff Live Support Chat
+Route::middleware(['auth', 'f16.demo.staff'])->group(function () {
 
     Route::get('/staff/chat', [AgentChatController::class, 'index'])
         ->name('staff.chat.index');
@@ -116,6 +121,13 @@ Route::middleware('staff')->group(function () {
 
     Route::post('/staff/chat/{conversation}/resolve', [AgentChatController::class, 'resolve'])
         ->name('staff.chat.resolve');
+});
+
+// =====================================
+// Admin and Staff Protected Routes
+// =====================================
+
+Route::middleware('staff')->group(function () {
 
     // Customer Management
 
