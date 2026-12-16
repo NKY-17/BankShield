@@ -21,12 +21,14 @@ class StaffAuthController extends Controller
             'password' => 'required',
         ]);
 
+        // Only allow users registered as staff
         $credentials['is_staff'] = true;
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
-            return redirect()->intended(route('customers.index'));
+            // Always redirect staff to the F16 staff chat dashboard
+            return redirect()->route('staff.chat.index');
         }
 
         return back()->withErrors([

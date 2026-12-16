@@ -28,6 +28,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_staff' => 'boolean',
         ];
     }
 
@@ -47,19 +48,23 @@ class User extends Authenticatable
     public function sentMessages(): HasMany
     {
         return $this->hasMany(Message::class, 'sender_id');
+    }
+
+    // Saved receivers belonging to this user
     public function savedReceivers(): HasMany
     {
         return $this->hasMany(SavedReceiver::class);
     }
 
+    // Customer profile belonging to this user
     public function customer(): HasOne
     {
         return $this->hasOne(Customer::class);
     }
 
+    // Fraud cases assigned to this user
     public function assignedFraudCases(): HasMany
     {
         return $this->hasMany(FraudCase::class, 'assigned_to');
     }
-}
 }
