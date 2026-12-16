@@ -14,7 +14,7 @@ class FraudProtectionController extends Controller
     public function dashboard()
    {
        return view('fraud.dashboard');
-   } 
+   }
     // Feature 11: Check transaction for suspicious activity
     public function checkTransaction(Request $request)
     {

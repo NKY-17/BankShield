@@ -11,6 +11,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\StaffAuthController;
 use App\Http\Controllers\CustomerAuthController;
+use App\Http\Controllers\FixedDepositController;
 
 // =====================================
 // Homepage
@@ -22,14 +23,13 @@ Route::get('/', function () {
 
 // =====================================
 // F19 - Transaction History
-// Public sample-data page for development
 // =====================================
 
 Route::get('/transactions', [TransactionHistoryController::class, 'index'])
     ->name('transactions.index');
 
 // =====================================
-// Customer Login and Logout
+// F16 - Customer Login and Logout
 // =====================================
 
 Route::get('/customer/login', [CustomerAuthController::class, 'showLogin'])
@@ -72,7 +72,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // =====================================
-// Staff Login and Logout
+// Central Login and Logout
 // =====================================
 
 Route::get('/staff/login', [StaffAuthController::class, 'showLogin'])
@@ -92,14 +92,12 @@ Route::resource('saved-receivers', SavedReceiverController::class)
     ->except(['show']);
 
 // =====================================
-// Staff Protected Routes
+// Admin and Staff Protected Routes
 // =====================================
 
 Route::middleware('staff')->group(function () {
 
-    // ---------------------------------
     // F16 - Staff Live Support Chat
-    // ---------------------------------
 
     Route::get('/staff/chat', [AgentChatController::class, 'index'])
         ->name('staff.chat.index');
@@ -119,9 +117,7 @@ Route::middleware('staff')->group(function () {
     Route::post('/staff/chat/{conversation}/resolve', [AgentChatController::class, 'resolve'])
         ->name('staff.chat.resolve');
 
-    // ---------------------------------
     // Customer Management
-    // ---------------------------------
 
     Route::get('/customers', [CustomerController::class, 'index'])
         ->name('customers.index');
@@ -141,9 +137,7 @@ Route::middleware('staff')->group(function () {
     Route::get('/customers/search', [CustomerController::class, 'search'])
         ->name('customers.search');
 
-    // ---------------------------------
     // Account Management
-    // ---------------------------------
 
     Route::get('/accounts', [AccountController::class, 'index'])
         ->name('accounts.index');
@@ -163,9 +157,7 @@ Route::middleware('staff')->group(function () {
     Route::patch('/accounts/{account}/close', [AccountController::class, 'close'])
         ->name('accounts.close');
 
-    // ---------------------------------
     // F11 and F12 - Fraud Protection
-    // ---------------------------------
 
     Route::post('/fraud/check', [FraudProtectionController::class, 'checkTransaction'])
         ->name('fraud.check');
@@ -181,6 +173,23 @@ Route::middleware('staff')->group(function () {
 
     Route::post('/accounts/check-fraud', [AccountController::class, 'checkFraud'])
         ->name('accounts.check-fraud');
+});
+
+// =====================================
+// Fixed Deposit Routes
+// Customer-only access
+// =====================================
+
+Route::middleware('customer')->group(function () {
+
+    Route::get('/fixed-deposits', [FixedDepositController::class, 'index'])
+        ->name('fixed-deposits.index');
+
+    Route::get('/fixed-deposits/create', [FixedDepositController::class, 'create'])
+        ->name('fixed-deposits.create');
+
+    Route::post('/fixed-deposits', [FixedDepositController::class, 'store'])
+        ->name('fixed-deposits.store');
 });
 
 // =====================================

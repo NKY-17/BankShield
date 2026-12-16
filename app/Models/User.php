@@ -16,6 +16,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
     ];
 
     protected $hidden = [
@@ -28,7 +29,6 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'is_staff' => 'boolean',
         ];
     }
 
@@ -50,7 +50,7 @@ class User extends Authenticatable
         return $this->hasMany(Message::class, 'sender_id');
     }
 
-    // Saved receivers belonging to this user
+    // Saved bank receivers
     public function savedReceivers(): HasMany
     {
         return $this->hasMany(SavedReceiver::class);
@@ -62,7 +62,7 @@ class User extends Authenticatable
         return $this->hasOne(Customer::class);
     }
 
-    // Fraud cases assigned to this user
+    // Fraud cases assigned to this staff member
     public function assignedFraudCases(): HasMany
     {
         return $this->hasMany(FraudCase::class, 'assigned_to');

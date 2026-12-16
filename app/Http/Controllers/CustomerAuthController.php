@@ -10,9 +10,9 @@ class CustomerAuthController extends Controller
     public function showLogin()
     {
         if (Auth::check()) {
-            return Auth::user()->is_staff
-                ? redirect()->route('staff.chat.index')
-                : redirect()->route('chat.interface');
+            return Auth::user()->role === 'customer'
+                ? redirect()->route('chat.interface')
+                : redirect()->route('login');
         }
 
         return view('auth.customer-login');
@@ -25,8 +25,7 @@ class CustomerAuthController extends Controller
             'password' => ['required'],
         ]);
 
-        // Customers must not be staff accounts.
-        $credentials['is_staff'] = false;
+        $credentials['role'] = 'customer';
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();

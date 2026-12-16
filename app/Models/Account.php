@@ -22,6 +22,11 @@ class Account extends Model
         return $this->belongsTo(Customer::class);
     }
 
+    public function fixedDeposits(): HasMany
+    {
+        return $this->hasMany(FixedDeposit::class);
+    }
+
     public function fraudLogs(): HasMany
     {
         return $this->hasMany(FraudLog::class);
