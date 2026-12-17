@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,147 +7,581 @@
 
     <title>BankShield - Live Support</title>
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f4f7;
+            margin: 0;
+            min-height: 100vh;
+            padding: 25px;
+            color: #17243b;
+        }
+
+        .chat-container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .chat-header {
+            background: #14243d;
+            color: white;
+            padding: 22px 28px;
+            border-radius: 13px 13px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .brand-mark {
+            width: 43px;
+            height: 43px;
+            border: 1px solid rgba(205,177,119,.65);
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #d4b878;
+            font-size: 21px;
+        }
+
+        .brand h1 {
+            font-size: 19px;
+            letter-spacing: 1px;
+            margin: 0;
+        }
+
+        .brand p {
+            font-size: 11px;
+            color: #c4cad4;
+            margin: 5px 0 0;
+        }
+
+        .header-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #d4dbe4;
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #65c59a;
+        }
+
+        .chat-main {
+            display: grid;
+            grid-template-columns: 320px minmax(0,1fr);
+            min-height: 680px;
+            background: white;
+            border-radius: 0 0 13px 13px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(20,35,55,.07);
+            border: 1px solid #e7eaf0;
+        }
+
+        .chat-sidebar {
+            background: #fff;
+            border-right: 1px solid #e8ebef;
+            padding: 23px 19px;
+            min-width: 0;
+        }
+
+        .sidebar-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 17px;
+        }
+
+        .sidebar-heading h2 {
+            font-size: 15px;
+            margin: 0;
+            color: #17243b;
+        }
+
+        .sidebar-label {
+            font-size: 10px;
+            color: #9299a5;
+            letter-spacing: 1px;
+            font-weight: 700;
+            margin: 24px 0 12px;
+        }
+
+        .new-chat-button {
+            width: 100%;
+            border: 0;
+            background: #172b49;
+            color: white;
+            padding: 13px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .new-chat-button:hover {
+            background: #29466d;
+        }
+
+        .new-chat-form {
+            background: #f7f8fa;
+            border: 1px solid #e6e9ee;
+            border-radius: 9px;
+            padding: 13px;
+            margin-top: 13px;
+            margin-bottom: 15px;
+        }
+
+        .new-chat-form input,
+        .new-chat-form textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #dce1e8;
+            border-radius: 7px;
+            margin-bottom: 9px;
+            font-family: inherit;
+            font-size: 12px;
+            resize: vertical;
+        }
+
+        .new-chat-form input:focus,
+        .new-chat-form textarea:focus,
+        .message-input:focus {
+            outline: none;
+            border-color: #a18a5b;
+            box-shadow: 0 0 0 3px rgba(161,138,91,.10);
+        }
+
+        .create-button {
+            width: 100%;
+            background: #28694f;
+            color: white;
+            border: 0;
+            padding: 11px;
+            border-radius: 7px;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .conversation-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .conversation-item {
+            width: 100%;
+            text-align: left;
+            padding: 14px;
+            border: 1px solid #e9ecf0;
+            background: white;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .conversation-item:hover {
+            background: #f7f8fa;
+            border-color: #cbd3df;
+        }
+
+        .conversation-item.active {
+            background: #f0f3f8;
+            border-color: #a18a5b;
+        }
+
+        .conversation-subject {
+            font-size: 12px;
+            font-weight: 700;
+            color: #253750;
+            overflow-wrap: anywhere;
+        }
+
+        .conversation-status {
+            font-size: 10px;
+            color: #858e9c;
+            margin-top: 7px;
+            text-transform: capitalize;
+        }
+
+        .chat-section {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            background: #fff;
+        }
+
+        .chat-topbar {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e9ecf0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-topbar h2 {
+            font-size: 15px;
+            margin: 0;
+            color: #17243b;
+            overflow-wrap: anywhere;
+        }
+
+        .chat-topbar p {
+            color: #858e9c;
+            font-size: 11px;
+            margin: 6px 0 0;
+        }
+
+        .resolve-button {
+            border: 1px solid #e3baba;
+            background: #fff;
+            color: #a74747;
+            padding: 9px 15px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .resolve-button:hover {
+            background: #fff4f4;
+        }
+
+        .messages {
+            flex: 1;
+            padding: 25px;
+            background: #f7f8fa;
+            min-height: 450px;
+            max-height: 570px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .welcome-message {
+            text-align: center;
+            color: #8992a0;
+            font-size: 12px;
+            line-height: 1.8;
+            margin: auto;
+            max-width: 280px;
+        }
+
+        .welcome-icon {
+            width: 55px;
+            height: 55px;
+            background: #f1ecdf;
+            color: #a18a5b;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .message-row {
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .message-row.mine {
+            justify-content: flex-end;
+        }
+
+        .message-bubble {
+            max-width: 78%;
+            background: white;
+            border: 1px solid #e7eaf0;
+            border-radius: 12px 12px 12px 3px;
+            padding: 13px 15px;
+            box-shadow: 0 2px 5px rgba(20,35,55,.025);
+        }
+
+        .message-bubble.mine {
+            background: #193653;
+            border-color: #193653;
+            color: white;
+            border-radius: 12px 12px 3px 12px;
+        }
+
+        .message-sender {
+            font-size: 10px;
+            font-weight: 700;
+            margin-bottom: 7px;
+            color: #a18a5b;
+        }
+
+        .message-body {
+            font-size: 12px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .message-time {
+            font-size: 9px;
+            margin-top: 8px;
+            color: #9299a5;
+        }
+
+        .message-bubble.mine .message-time {
+            color: #c3cedb;
+        }
+
+        .message-form {
+            border-top: 1px solid #e9ecf0;
+            padding: 17px 20px;
+            background: white;
+        }
+
+        .message-form-inner {
+            display: flex;
+            gap: 10px;
+        }
+
+        .message-input {
+            flex: 1;
+            min-width: 0;
+            border: 1px solid #dce1e8;
+            border-radius: 8px;
+            padding: 13px;
+            font-family: inherit;
+            font-size: 12px;
+        }
+
+        .send-button {
+            background: #172b49;
+            color: white;
+            border: 0;
+            border-radius: 8px;
+            padding: 0 23px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .send-button:hover {
+            background: #29466d;
+        }
+
+        button:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        .notification {
+            max-width: 1250px;
+            margin: 12px auto 0;
+            font-size: 12px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media(max-width:800px) {
+            body {
+                padding: 12px;
+            }
+
+            .chat-main {
+                grid-template-columns: 1fr;
+            }
+
+            .chat-sidebar {
+                border-right: 0;
+                border-bottom: 1px solid #e8ebef;
+            }
+
+            .conversation-list {
+                display: grid;
+                grid-template-columns: repeat(2,minmax(0,1fr));
+            }
+
+            .messages {
+                min-height: 350px;
+            }
+        }
+
+        @media(max-width:480px) {
+            .chat-header {
+                padding: 18px;
+            }
+
+            .header-status {
+                display: none;
+            }
+
+            .chat-topbar {
+                padding: 17px;
+            }
+
+            .messages {
+                padding: 17px;
+            }
+
+            .conversation-list {
+                grid-template-columns: 1fr;
+            }
+
+            .message-bubble {
+                max-width: 90%;
+            }
+
+            .send-button {
+                padding: 0 15px;
+            }
+        }
+    </style>
 </head>
 
-<body class="bg-slate-100 min-h-screen">
+<body>
 
-<div class="max-w-7xl mx-auto p-4 md:p-6">
+<div class="chat-container">
 
-    <!-- Header -->
-    <header class="bg-blue-950 text-white p-5 rounded-t-xl">
-        <h1 class="text-2xl font-bold">BankShield Support</h1>
-        <p class="text-blue-200 text-sm mt-1">
-            Live Customer Assistance
-        </p>
+    <header class="chat-header">
+        <div class="brand">
+            <div class="brand-mark">◆</div>
+            <div>
+                <h1>BANKSHIELD</h1>
+                <p>LIVE CUSTOMER SUPPORT</p>
+            </div>
+        </div>
+
+        <div class="header-status">
+            <span class="online-dot"></span>
+            Support Center
+        </div>
     </header>
 
-    <main class="bg-white shadow-lg rounded-b-xl overflow-hidden">
+    <main class="chat-main">
 
-        <div class="grid grid-cols-1 md:grid-cols-3 min-h-[650px]">
+        <!-- Conversation Sidebar -->
+        <aside class="chat-sidebar">
 
-            <!-- Left Sidebar -->
-            <aside class="border-r border-gray-200 p-5">
+            <div class="sidebar-heading">
+                <h2>My Conversations</h2>
+            </div>
 
-                <h2 class="text-lg font-bold mb-4">
-                    My Conversations
-                </h2>
+            <button id="newChatButton" class="new-chat-button">
+                + &nbsp; New Conversation
+            </button>
 
-                <button
-                    id="newChatButton"
-                    class="w-full bg-blue-700 text-white p-3 rounded-lg hover:bg-blue-800 mb-5"
+            <form id="newChatForm" class="new-chat-form hidden">
+
+                <input
+                    type="text"
+                    id="subject"
+                    maxlength="255"
+                    required
+                    placeholder="Conversation subject"
                 >
-                    + New Conversation
+
+                <textarea
+                    id="initialMessage"
+                    maxlength="5000"
+                    required
+                    rows="3"
+                    placeholder="Describe your issue..."
+                ></textarea>
+
+                <button type="submit" id="createButton" class="create-button">
+                    Start Conversation
                 </button>
 
-                <!-- New Conversation Form -->
-                <form id="newChatForm" class="hidden space-y-3 mb-5">
+            </form>
+
+            <div class="sidebar-label">YOUR SUPPORT HISTORY</div>
+
+            <div id="conversationList" class="conversation-list">
+                <p style="color:#8992a0;font-size:12px;">
+                    Loading conversations...
+                </p>
+            </div>
+
+        </aside>
+
+        <!-- Chat Workspace -->
+        <section class="chat-section">
+
+            <div class="chat-topbar">
+
+                <div>
+                    <h2 id="chatSubject">Welcome to BankShield Support</h2>
+                    <p id="chatStatus">Select a conversation to begin.</p>
+                </div>
+
+                <button
+                    id="resolveButton"
+                    class="resolve-button hidden"
+                >
+                    Resolve
+                </button>
+
+            </div>
+
+            <div id="messages" class="messages">
+                <div class="welcome-message">
+                    <div class="welcome-icon">◆</div>
+                    <strong style="color:#354761;font-size:14px;">
+                        How can we help you?
+                    </strong>
+                    <br>
+                    Select an existing conversation or start a new one
+                    to contact BankShield support.
+                </div>
+            </div>
+
+            <form id="messageForm" class="message-form hidden">
+
+                <div class="message-form-inner">
 
                     <input
                         type="text"
-                        id="subject"
-                        maxlength="255"
-                        required
-                        placeholder="Subject"
-                        class="w-full border rounded-lg p-3"
-                    >
-
-                    <textarea
-                        id="initialMessage"
+                        id="messageInput"
                         maxlength="5000"
                         required
-                        rows="3"
-                        placeholder="Describe your issue..."
-                        class="w-full border rounded-lg p-3"
-                    ></textarea>
+                        placeholder="Write your message..."
+                        class="message-input"
+                    >
 
                     <button
                         type="submit"
-                        id="createButton"
-                        class="w-full bg-green-600 text-white p-3 rounded-lg hover:bg-green-700"
+                        id="sendButton"
+                        class="send-button"
                     >
-                        Start Chat
-                    </button>
-
-                </form>
-
-                <!-- Conversation List -->
-                <div id="conversationList" class="space-y-3">
-                    <p class="text-gray-500 text-sm">
-                        Loading conversations...
-                    </p>
-                </div>
-
-            </aside>
-
-            <!-- Right Chat Area -->
-            <section class="md:col-span-2 flex flex-col">
-
-                <!-- Chat Header -->
-                <div class="border-b p-5 flex justify-between items-center">
-
-                    <div>
-                        <h2 id="chatSubject" class="font-bold text-lg">
-                            Welcome to BankShield Support
-                        </h2>
-
-                        <p id="chatStatus" class="text-sm text-gray-500">
-                            Select a conversation to begin.
-                        </p>
-                    </div>
-
-                    <button
-                        id="resolveButton"
-                        class="hidden bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700"
-                    >
-                        Resolve
+                        Send
                     </button>
 
                 </div>
 
-                <!-- Messages -->
-                <div
-                    id="messages"
-                    class="flex-1 p-5 space-y-4 overflow-y-auto bg-slate-50 min-h-[400px]"
-                >
-                    <div class="text-center text-gray-500 mt-20">
-                        Select a conversation or start a new one.
-                    </div>
-                </div>
+            </form>
 
-                <!-- Message Input -->
-                <form id="messageForm" class="hidden border-t p-4">
-
-                    <div class="flex gap-3">
-
-                        <input
-                            type="text"
-                            id="messageInput"
-                            maxlength="5000"
-                            required
-                            placeholder="Write your message..."
-                            class="flex-1 border rounded-lg p-3 focus:outline-blue-600"
-                        >
-
-                        <button
-                            type="submit"
-                            id="sendButton"
-                            class="bg-blue-700 text-white px-6 rounded-lg hover:bg-blue-800"
-                        >
-                            Send
-                        </button>
-
-                    </div>
-
-                </form>
-
-            </section>
-
-        </div>
+        </section>
 
     </main>
 
-    <p id="notification" class="mt-4 text-sm"></p>
+    <p id="notification" class="notification"></p>
 
 </div>
 
@@ -202,8 +635,10 @@
     function showNotification(message, success = true) {
         notification.textContent = message;
         notification.className = success
-            ? 'mt-4 text-sm text-green-700'
-            : 'mt-4 text-sm text-red-600';
+            ? 'notification'
+            : 'notification';
+
+        notification.style.color = success ? '#267451' : '#b04444';
     }
 
     // Load conversations
@@ -217,7 +652,7 @@
 
             if (conversations.length === 0) {
                 const empty = document.createElement('p');
-                empty.className = 'text-gray-500 text-sm';
+                empty.style.cssText = 'color:#8992a0;font-size:12px;';
                 empty.textContent = 'No conversations yet.';
                 conversationList.appendChild(empty);
                 return;
@@ -227,19 +662,18 @@
 
                 const button = document.createElement('button');
 
-                button.className =
-                    'w-full text-left p-3 border rounded-lg hover:bg-blue-50';
+                button.className = 'conversation-item';
 
                 if (conversation.id === activeConversationId) {
-                    button.classList.add('bg-blue-50', 'border-blue-500');
+                    button.classList.add('active');
                 }
 
                 const subject = document.createElement('p');
-                subject.className = 'font-semibold';
+                subject.className = 'conversation-subject';
                 subject.textContent = conversation.subject;
 
                 const status = document.createElement('p');
-                status.className = 'text-xs text-gray-500 mt-1';
+                status.className = 'conversation-status';
                 status.textContent = conversation.status;
 
                 button.append(subject, status);
@@ -307,8 +741,8 @@
 
             if (data.length === 0) {
                 const empty = document.createElement('p');
-                empty.className = 'text-center text-gray-500 mt-20';
-                empty.textContent = 'No messages yet.';
+                empty.className = 'welcome-message';
+                empty.textContent = 'No messages yet. Start the conversation below.';
                 messagesBox.appendChild(empty);
                 return;
             }
@@ -321,25 +755,25 @@
                     {{ (int) auth()->id() }};
 
                 wrapper.className = isMine
-                    ? 'flex justify-end'
-                    : 'flex justify-start';
+                    ? 'message-row mine'
+                    : 'message-row';
 
                 const bubble = document.createElement('div');
 
                 bubble.className = isMine
-                    ? 'bg-blue-700 text-white p-3 rounded-xl max-w-[80%]'
-                    : 'bg-white border p-3 rounded-xl max-w-[80%]';
+                    ? 'message-bubble mine'
+                    : 'message-bubble';
 
                 const sender = document.createElement('p');
-                sender.className = 'text-xs opacity-70 mb-1';
+                sender.className = 'message-sender';
                 sender.textContent = message.sender?.name || 'User';
 
                 const body = document.createElement('p');
-                body.className = 'break-words whitespace-pre-wrap';
+                body.className = 'message-body';
                 body.textContent = message.body;
 
                 const time = document.createElement('p');
-                time.className = 'text-xs opacity-60 mt-2';
+                time.className = 'message-time';
                 time.textContent = new Date(
                     message.created_at
                 ).toLocaleString();

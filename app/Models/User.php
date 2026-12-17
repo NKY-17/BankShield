@@ -67,4 +67,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(FraudCase::class, 'assigned_to');
     }
+
+    // Loan applications reviewed by this staff member
+    public function reviewedLoanApplications(): HasMany
+    {
+        return $this->hasMany(LoanApplication::class, 'reviewed_by');
+    }
 }
