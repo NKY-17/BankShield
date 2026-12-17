@@ -435,6 +435,13 @@
                 <span>◆</span> Secure access to your banking account
             </div>
 
+            <div style="text-align: center; margin-top: 18px;">
+                <a href="/"
+                   style="color: #a9854d; text-decoration: none; font-size: 13px; font-weight: 600;">
+                    ← Back to Home
+                </a>
+            </div>
+
             <div class="footer">
                 © 2026 BankShield. All rights reserved.
             </div>
