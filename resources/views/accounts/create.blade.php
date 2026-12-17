@@ -21,36 +21,6 @@
             border-radius: 12px;
         }
 
-        .navbar {
-            background: #142d59;
-            color: white;
-            padding: 15px 25px;
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 25px;
-        }
-
-        .navbar h2 {
-            margin: 0;
-            font-size: 22px;
-        }
-
-        .navbar a {
-            color: white;
-            text-decoration: none;
-            margin-left: 20px;
-            font-weight: bold;
-            padding: 9px 12px;
-            border-radius: 6px;
-        }
-
-        .navbar a:hover,
-        .navbar a.active {
-            background: #1e40af;
-        }
-
         h1 {
             color: #1e3a8a;
         }
@@ -97,14 +67,7 @@
 
 <div class="container">
 
-    <div class="navbar">
-        <h2>🛡️ BankShield</h2>
-
-        <div>
-            <a href="{{ route('customers.index') }}">Customers</a>
-            <a href="{{ route('accounts.index') }}" class="active">Accounts</a>
-        </div>
-    </div>
+    @include('layouts.staff-navbar')
 
     <h1>Create Bank Account</h1>
 

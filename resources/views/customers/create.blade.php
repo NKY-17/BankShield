@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -66,13 +65,6 @@
             color: red;
             font-size: 14px;
         }
-
-        .back {
-            display: inline-block;
-            margin-bottom: 20px;
-            color: #1e40af;
-            text-decoration: none;
-        }
     </style>
 </head>
 
@@ -80,9 +72,7 @@
 
 <div class="container">
 
-    <a href="{{ route('customers.index') }}" class="back">
-        ← Back to Customers
-    </a>
+    @include('layouts.staff-navbar')
 
     <h1>Register New Customer</h1>
 
@@ -128,9 +118,9 @@
             <label>Gender</label>
             <select name="gender">
                 <option value="">Select Gender</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other">Other</option>
+                <option value="Male" {{ old('gender') == 'Male' ? 'selected' : '' }}>Male</option>
+                <option value="Female" {{ old('gender') == 'Female' ? 'selected' : '' }}>Female</option>
+                <option value="Other" {{ old('gender') == 'Other' ? 'selected' : '' }}>Other</option>
             </select>
         </div>
 

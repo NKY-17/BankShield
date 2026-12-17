@@ -1,15 +1,17 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Saved Receivers - BankShield</title>
+
     <style>
         body {
-            font-family: Arial;
+            font-family: Arial, sans-serif;
             background: #f4f6f9;
             padding: 30px;
         }
+
         .container {
             max-width: 1000px;
             margin: auto;
@@ -17,20 +19,24 @@
             padding: 25px;
             border-radius: 10px;
         }
+
         table {
             width: 100%;
             border-collapse: collapse;
             margin-top: 20px;
         }
+
         th, td {
             padding: 12px;
             border: 1px solid #ddd;
             text-align: left;
         }
+
         th {
             background: #1e293b;
             color: white;
         }
+
         a, button {
             padding: 8px 12px;
             text-decoration: none;
@@ -38,23 +44,31 @@
             border-radius: 5px;
             cursor: pointer;
         }
+
         .add {
             background: #16a34a;
             color: white;
         }
+
         .edit {
             background: #2563eb;
             color: white;
         }
+
         .delete {
             background: #dc2626;
             color: white;
         }
     </style>
 </head>
+
 <body>
 
 <div class="container">
+
+    @if(auth()->check() && auth()->user()->is_staff)
+        @include('layouts.staff-navbar')
+    @endif
 
     <h2>BankShield - Saved Receivers</h2>
 

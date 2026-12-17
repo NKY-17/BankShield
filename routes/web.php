@@ -1,10 +1,13 @@
 <?php
+
 use App\Http\Controllers\FraudProtectionController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SavedReceiverController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\StaffAuthController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\FraudSettingController;
+use Illuminate\Support\Facades\Route;
 
 // Staff Login and Logout
 Route::get('/staff/login', [StaffAuthController::class, 'showLogin'])
@@ -21,7 +24,6 @@ Route::resource('saved-receivers', SavedReceiverController::class)
     ->except(['show']);
 
 // Customer and Account Management
-// Only authorized staff can access these routes
 Route::middleware('staff')->group(function () {
 
     // Customer Routes
@@ -62,6 +64,7 @@ Route::middleware('staff')->group(function () {
     Route::patch('/accounts/{account}/close', [AccountController::class, 'close'])
         ->name('accounts.close');
 });
+
 // Fraud Verification Routes
 Route::get('/fraud/verify/{token}', [FraudProtectionController::class, 'showVerification'])
     ->name('fraud.verify.show');
@@ -69,7 +72,7 @@ Route::get('/fraud/verify/{token}', [FraudProtectionController::class, 'showVeri
 Route::post('/fraud/verify/{token}', [FraudProtectionController::class, 'verifyTransaction'])
     ->name('fraud.verify.submit');
 
-// Fraud Protection and Case Board Routes
+// Fraud Protection, Case Board and Notifications
 Route::middleware('staff')->group(function () {
 
     // Feature 11: Fraud Detection
@@ -82,9 +85,28 @@ Route::middleware('staff')->group(function () {
 
     Route::patch('/fraud/cases/{fraudCase}', [FraudProtectionController::class, 'updateCase'])
         ->name('fraud.cases.update');
+
     // Fraud Protection Dashboard
     Route::get('/fraud/dashboard', [FraudProtectionController::class, 'dashboard'])
         ->name('fraud.dashboard');
+
     Route::post('/accounts/check-fraud', [AccountController::class, 'checkFraud'])
         ->name('accounts.check-fraud');
+
+    // Feature 13: Live Notifications
+    Route::get('/notifications', [NotificationController::class, 'index'])
+        ->name('notifications.index');
+
+    Route::patch('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])
+        ->name('notifications.read');
+
+    Route::patch('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])
+        ->name('notifications.read-all');
+
+    // Feature 14: Admin Fraud Limit Settings
+    Route::get('/fraud/settings', [FraudSettingController::class, 'index'])
+        ->name('fraud.settings');
+
+    Route::put('/fraud/settings', [FraudSettingController::class, 'update'])
+        ->name('fraud.settings.update');
 });

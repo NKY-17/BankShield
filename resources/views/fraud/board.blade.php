@@ -12,9 +12,15 @@
             padding: 25px;
         }
 
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
         h1 {
             color: #173b67;
             text-align: center;
+            margin-top: 30px;
         }
 
         .board {
@@ -94,6 +100,10 @@
 
 <body>
 
+<div class="container">
+
+    @include('layouts.staff-navbar')
+
     <h1>BankShield Fraud Case Board</h1>
 
     @if(session('success'))
@@ -126,7 +136,7 @@
 
                     <p>
                         <strong>Amount:</strong>
-                        ৳{{ number_format($case->fraudLog->amount, 2) }}
+                        BDT {{ number_format($case->fraudLog->amount, 2) }}
                     </p>
 
                     <p>
@@ -171,7 +181,7 @@
 
                     <p>
                         <strong>Amount:</strong>
-                        ৳{{ number_format($case->fraudLog->amount, 2) }}
+                        BDT {{ number_format($case->fraudLog->amount, 2) }}
                     </p>
 
                     <p>
@@ -211,7 +221,7 @@
 
                     <p>
                         <strong>Amount:</strong>
-                        ৳{{ number_format($case->fraudLog->amount, 2) }}
+                        BDT {{ number_format($case->fraudLog->amount, 2) }}
                     </p>
 
                     <p>
@@ -246,6 +256,8 @@
         </div>
 
     </div>
+
+</div>
 
 </body>
 </html>

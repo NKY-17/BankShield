@@ -18,36 +18,6 @@
             margin: auto;
         }
 
-        .navbar {
-            background: #142d59;
-            color: white;
-            padding: 18px 25px;
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .navbar h2 {
-            margin: 0;
-        }
-
-        .navbar a {
-            color: white;
-            text-decoration: none;
-            margin-left: 15px;
-            font-weight: bold;
-        }
-
-        .logout-button {
-            background: #dc2626;
-            color: white;
-            border: none;
-            padding: 10px 15px;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
         h1 {
             color: #1e3a8a;
             margin-top: 30px;
@@ -101,18 +71,7 @@
 
 <div class="container">
 
-    <div class="navbar">
-        <h2>BankShield | Fraud Protection</h2>
-
-        <div>
-            <a href="{{ route('customers.index') }}">Customers</a>
-
-            <form action="{{ route('logout') }}" method="POST" style="display:inline;">
-                @csrf
-                <button type="submit" class="logout-button">Logout</button>
-            </form>
-        </div>
-    </div>
+    @include('layouts.staff-navbar')
 
     <h1>Fraud Protection Dashboard</h1>
 

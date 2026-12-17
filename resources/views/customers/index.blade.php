@@ -21,55 +21,6 @@
             border-radius: 12px;
         }
 
-        .navbar {
-            background: #142d59;
-            color: white;
-            padding: 15px 25px;
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 25px;
-        }
-
-        .navbar h2 {
-            margin: 0;
-            font-size: 22px;
-        }
-
-        .navbar a {
-            color: white;
-            text-decoration: none;
-            margin-left: 20px;
-            font-weight: bold;
-            padding: 9px 12px;
-            border-radius: 6px;
-        }
-
-        .navbar a:hover,
-        .navbar a.active {
-            background: #1e40af;
-        }
-
-        .navbar form {
-            display: inline;
-        }
-
-        .logout-button {
-            background: #dc2626;
-            color: white;
-            border: none;
-            margin-left: 15px;
-            padding: 10px 15px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-
-        .logout-button:hover {
-            background: #b91c1c;
-        }
-
         h1 {
             color: #1e3a8a;
         }
@@ -183,31 +134,7 @@
 
 <div class="container">
 
-    <!-- Navigation Bar -->
-    <div class="navbar">
-        <h2>🛡️ BankShield</h2>
-
-        <div>
-            <a href="{{ route('customers.index') }}" class="active">
-                Customers
-            </a>
-
-            <a href="{{ route('accounts.index') }}">
-                Accounts
-            </a>
-
-            <a href="{{ route('fraud.dashboard') }}">
-                Fraud Protection
-            </a>
-
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button type="submit" class="logout-button">
-                    Logout
-                </button>
-            </form>
-        </div>
-    </div>
+    @include('layouts.staff-navbar')
 
     <h1>Customer Management</h1>
 

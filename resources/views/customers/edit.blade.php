@@ -60,13 +60,6 @@
             color: red;
             font-size: 14px;
         }
-
-        .back {
-            display: inline-block;
-            margin-bottom: 20px;
-            color: #1e40af;
-            text-decoration: none;
-        }
     </style>
 </head>
 
@@ -74,9 +67,7 @@
 
 <div class="container">
 
-    <a href="{{ route('customers.index') }}" class="back">
-        ← Back to Customers
-    </a>
+    @include('layouts.staff-navbar')
 
     <h1>Edit Customer</h1>
 
