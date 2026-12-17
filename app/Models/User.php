@@ -68,6 +68,12 @@ class User extends Authenticatable
         return $this->hasMany(FraudCase::class, 'assigned_to');
     }
 
+    // Live notifications belonging to this user
+    public function userNotifications(): HasMany
+    {
+        return $this->hasMany(UserNotification::class);
+    }
+
     // Loan applications reviewed by this staff member
     public function reviewedLoanApplications(): HasMany
     {
