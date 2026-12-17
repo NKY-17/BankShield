@@ -15,6 +15,7 @@ use App\Http\Controllers\LoanController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\AgentChatController;
 use App\Http\Controllers\TransactionHistoryController;
+use App\Http\Controllers\VirtualCardController;
 
 // Temporary F16 Demo Routes
 require __DIR__.'/f16-demo.php';
@@ -242,3 +243,18 @@ Route::get('/fraud/verify/{token}', [FraudProtectionController::class, 'showVeri
 
 Route::post('/fraud/verify/{token}', [FraudProtectionController::class, 'verifyTransaction'])
     ->name('fraud.verify.submit');
+
+// F15 - Virtual Card Management
+Route::middleware('customer')->group(function () {
+    Route::get('/virtual-cards', [VirtualCardController::class, 'index'])
+        ->name('virtual-cards.index');
+
+    Route::post('/virtual-cards', [VirtualCardController::class, 'store'])
+        ->name('virtual-cards.store');
+
+    Route::patch('/virtual-cards/{id}/freeze', [VirtualCardController::class, 'toggleFreeze'])
+        ->name('virtual-cards.freeze');
+
+    Route::patch('/virtual-cards/{id}/limit', [VirtualCardController::class, 'updateLimit'])
+        ->name('virtual-cards.limit');
+});

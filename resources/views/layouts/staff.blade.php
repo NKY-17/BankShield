@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -709,6 +710,12 @@
                class="nav-link {{ request()->routeIs('loan-applications.*') ? 'active' : '' }}">
                 <span class="nav-icon">▤</span>
                 My Loans
+            </a>
+
+            <a href="{{ route('virtual-cards.index') }}"
+               class="nav-link {{ request()->routeIs('virtual-cards.*') ? 'active' : '' }}">
+                <span class="nav-icon">▣</span>
+                My Virtual Cards
             </a>
 
             <div class="nav-section">SUPPORT</div>
