@@ -384,7 +384,6 @@
 
                     <select id="role" name="role" required>
                         <option value="">Select your account type</option>
-                        <option value="admin" {{ old('role') == 'admin' ? 'selected' : '' }}>Admin</option>
                         <option value="staff" {{ old('role') == 'staff' ? 'selected' : '' }}>Staff</option>
                         <option value="customer" {{ old('role') == 'customer' ? 'selected' : '' }}>Customer</option>
                     </select>
@@ -434,6 +433,13 @@
 
             <div class="security-note">
                 <span>◆</span> Secure access to your banking account
+            </div>
+
+            <div style="text-align: center; margin-top: 18px;">
+                <a href="/"
+                   style="color: #a9854d; text-decoration: none; font-size: 13px; font-weight: 600;">
+                    ← Back to Home
+                </a>
             </div>
 
             <div class="footer">

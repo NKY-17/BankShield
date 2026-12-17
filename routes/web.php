@@ -195,7 +195,10 @@ Route::middleware('staff')->group(function () {
 Route::middleware('customer')->group(function () {
     Route::get('/fixed-deposits', [FixedDepositController::class, 'index'])
         ->name('fixed-deposits.index');
+});
 
+// Only customers can create fixed deposits
+Route::middleware('customer')->group(function () {
     Route::get('/fixed-deposits/create', [FixedDepositController::class, 'create'])
         ->name('fixed-deposits.create');
 
