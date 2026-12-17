@@ -33,4 +33,14 @@ class Customer extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function fixedDeposits(): HasMany
+    {
+        return $this->hasMany(FixedDeposit::class);
+    }
+
+    public function loanApplications(): HasMany
+    {
+        return $this->hasMany(LoanApplication::class);
+    }
 }

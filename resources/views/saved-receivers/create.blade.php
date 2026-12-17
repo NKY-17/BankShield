@@ -1,71 +1,53 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Receiver - BankShield</title>
+@extends('layouts.staff')
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            padding: 30px;
-        }
+@section('title', 'Add New Receiver')
+@section('page-label', 'Saved Receivers')
 
-        .container {
-            max-width: 700px;
-            margin: auto;
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-        }
+@section('content')
+<div class="page-heading">
+    <div>
+        <h1>Add New Receiver</h1>
+        <p>Save a beneficiary's banking details for convenient future transfers.</p>
+    </div>
 
-        h2 {
-            color: #1e3a8a;
-        }
+    <a href="{{ route('saved-receivers.index') }}" class="btn btn-secondary">
+        ← Back to Receivers
+    </a>
+</div>
 
-        button {
-            background: #16a34a;
-            color: white;
-            border: none;
-            padding: 11px 18px;
-            border-radius: 6px;
-            cursor: pointer;
-            margin-top: 20px;
-        }
+<div class="panel" style="max-width: 850px;">
+    <div style="margin-bottom: 25px;">
+        <h3 style="margin: 0 0 7px;">Receiver Information</h3>
+        <p style="color: #7b8495; font-size: 14px; margin: 0;">
+            Enter the beneficiary's details below.
+        </p>
+    </div>
 
-        .back-link {
-            display: inline-block;
-            margin-bottom: 20px;
-        }
-    </style>
-</head>
-
-<body>
-
-<div class="container">
-
-    @if(auth()->check() && auth()->user()->is_staff)
-        @include('layouts.staff-navbar')
+    @if ($errors->any())
+        <div class="error">
+            <strong>Please correct the following errors:</strong>
+            <ul style="margin: 8px 0 0; padding-left: 20px;">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
     @endif
 
-    <h2>Add New Saved Receiver</h2>
-
-    <a href="{{ route('saved-receivers.index') }}" class="back-link">
-        Back to Receivers
-    </a>
-
     <form action="{{ route('saved-receivers.store') }}" method="POST">
-
         @csrf
 
         @include('saved-receivers._form')
 
-        <button type="submit">Save Receiver</button>
+        <div style="border-top: 1px solid #e9e6df; padding-top: 22px; margin-top: 25px; display: flex; gap: 12px; flex-wrap: wrap;">
+            <button type="submit" class="btn">
+                Save Receiver
+            </button>
 
+            <a href="{{ route('saved-receivers.index') }}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
     </form>
-
 </div>
-
-</body>
-</html>
+@endsection

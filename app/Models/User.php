@@ -16,6 +16,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
     ];
 
     protected $hidden = [
@@ -31,22 +32,51 @@ class User extends Authenticatable
         ];
     }
 
+    // Conversations started by this customer
+    public function customerConversations(): HasMany
+    {
+        return $this->hasMany(Conversation::class, 'customer_id');
+    }
+
+    // Conversations assigned to this support agent
+    public function assignedConversations(): HasMany
+    {
+        return $this->hasMany(Conversation::class, 'agent_id');
+    }
+
+    // Messages sent by this user
+    public function sentMessages(): HasMany
+    {
+        return $this->hasMany(Message::class, 'sender_id');
+    }
+
+    // Saved bank receivers
     public function savedReceivers(): HasMany
     {
         return $this->hasMany(SavedReceiver::class);
     }
 
+    // Customer profile belonging to this user
     public function customer(): HasOne
     {
         return $this->hasOne(Customer::class);
     }
 
+    // Fraud cases assigned to this staff member
     public function assignedFraudCases(): HasMany
     {
         return $this->hasMany(FraudCase::class, 'assigned_to');
     }
+
+    // Live notifications belonging to this user
     public function userNotifications(): HasMany
     {
-    return $this->hasMany(UserNotification::class);
+        return $this->hasMany(UserNotification::class);
+    }
+
+    // Loan applications reviewed by this staff member
+    public function reviewedLoanApplications(): HasMany
+    {
+        return $this->hasMany(LoanApplication::class, 'reviewed_by');
     }
 }
