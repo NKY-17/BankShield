@@ -56,7 +56,7 @@ class User extends Authenticatable
         return $this->hasMany(SavedReceiver::class);
     }
 
-    // Relationship with Customer
+    // Customer profile belonging to this user
     public function customer(): HasOne
     {
         return $this->hasOne(Customer::class);

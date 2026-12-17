@@ -31,11 +31,23 @@ class StaffAuthController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
-            if (in_array(Auth::user()->role, ['admin', 'staff'])) {
+            $user = Auth::user();
+
+            if ($user->role === 'staff') {
+                return redirect()->route('staff.chat.index');
+            }
+
+            if ($user->role === 'admin') {
                 return redirect()->intended(route('customers.index'));
             }
 
-            return redirect()->intended(route('fixed-deposits.index'));
+            if ($user->role === 'customer') {
+                return redirect()->intended(route('fixed-deposits.index'));
+            }
+
+            Auth::logout();
+
+            return redirect()->route('login');
         }
 
         return back()->withErrors([
