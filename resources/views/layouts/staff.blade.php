@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -626,6 +627,12 @@
                 Customers
             </a>
 
+            <a href="{{ route('staff.virtual-cards.index') }}"
+               class="nav-link {{ request()->routeIs('staff.virtual-cards.*') ? 'active' : '' }}">
+                <span class="nav-icon">?</span>
+                Virtual Card Management
+            </a>
+
             <a href="{{ route('accounts.index') }}"
                class="nav-link {{ request()->routeIs('accounts.*') ? 'active' : '' }}">
                 <span class="nav-icon">▣</span>
@@ -709,6 +716,12 @@
                class="nav-link {{ request()->routeIs('loan-applications.*') ? 'active' : '' }}">
                 <span class="nav-icon">▤</span>
                 My Loans
+            </a>
+
+            <a href="{{ route('virtual-cards.index') }}"
+               class="nav-link {{ request()->routeIs('virtual-cards.*') ? 'active' : '' }}">
+                <span class="nav-icon">▣</span>
+                My Virtual Cards
             </a>
 
             <div class="nav-section">SUPPORT</div>

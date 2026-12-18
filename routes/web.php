@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -18,6 +17,7 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\AgentChatController;
 use App\Http\Controllers\TransactionHistoryController;
 use App\Http\Controllers\ScheduledTransferController;
+use App\Http\Controllers\VirtualCardController;
 
 // Temporary F16 Demo Routes
 require __DIR__.'/f16-demo.php';
@@ -41,6 +41,20 @@ Route::post('/customer/login', [CustomerAuthController::class, 'login'])
 Route::post('/customer/logout', [CustomerAuthController::class, 'logout'])
     ->middleware('auth')
     ->name('customer.logout');
+
+// Shared Notifications for Customers and Staff
+Route::middleware('auth')->group(function () {
+
+    Route::get('/notifications', [NotificationController::class, 'index'])
+        ->name('notifications.index');
+
+    Route::patch('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])
+        ->name('notifications.read');
+
+    Route::patch('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])
+        ->name('notifications.read-all');
+
+});
 
 // Customer Live Support Chat
 Route::middleware('auth')->group(function () {
@@ -66,6 +80,7 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/chat/{conversation}/resolve', [ChatController::class, 'resolve'])
         ->name('chat.resolve');
+
 });
 
 // Staff Login and Logout
@@ -102,6 +117,7 @@ Route::middleware(['auth', 'f16.demo.staff'])->group(function () {
 
     Route::post('/staff/chat/{conversation}/resolve', [AgentChatController::class, 'resolve'])
         ->name('staff.chat.resolve');
+
 });
 
 // Admin and Staff Protected Routes
@@ -161,16 +177,6 @@ Route::middleware('staff')->group(function () {
     Route::post('/accounts/check-fraud', [AccountController::class, 'checkFraud'])
         ->name('accounts.check-fraud');
 
-    // F13 - Live Notifications
-    Route::get('/notifications', [NotificationController::class, 'index'])
-        ->name('notifications.index');
-
-    Route::patch('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])
-        ->name('notifications.read');
-
-    Route::patch('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])
-        ->name('notifications.read-all');
-
     // F14 - Fraud Limit Settings
     Route::get('/fraud/settings', [FraudSettingController::class, 'index'])
         ->name('fraud.settings');
@@ -193,6 +199,7 @@ Route::middleware('staff')->group(function () {
 
     Route::get('/staff/loan-applications/documents/{id}/download', [LoanController::class, 'downloadDocument'])
         ->name('staff.loan-applications.documents.download');
+
 });
 
 // Customer Fixed Deposits
@@ -206,6 +213,24 @@ Route::middleware('customer')->group(function () {
 
     Route::post('/fixed-deposits', [FixedDepositController::class, 'store'])
         ->name('fixed-deposits.store');
+
+});
+
+// Bill Payment and Mobile Recharge
+Route::middleware('customer')->group(function () {
+
+    Route::get('/bill-payments', [BillPaymentController::class, 'showBillPaymentForm'])
+        ->name('bill-payments.create');
+
+    Route::post('/bill-payments', [BillPaymentController::class, 'processBillPayment'])
+        ->name('bill-payments.store');
+
+    Route::get('/mobile-recharges', [BillPaymentController::class, 'showRechargeForm'])
+        ->name('mobile-recharges.create');
+
+    Route::post('/mobile-recharges', [BillPaymentController::class, 'processRecharge'])
+        ->name('mobile-recharges.store');
+
 });
 
 // Customer Loan Applications
@@ -225,6 +250,7 @@ Route::middleware('customer')->group(function () {
 
     Route::get('/loan-applications/documents/{id}/download', [LoanController::class, 'downloadDocument'])
         ->name('loan-applications.documents.download');
+
 });
 
 // Fraud Verification - Public Customer Link
@@ -234,23 +260,6 @@ Route::get('/fraud/verify/{token}', [FraudProtectionController::class, 'showVeri
 Route::post('/fraud/verify/{token}', [FraudProtectionController::class, 'verifyTransaction'])
     ->name('fraud.verify.submit');
 
-// Bill Payment and Mobile Recharge
-Route::middleware('customer')->group(function () {
-
-    // Bill Payment
-    Route::get('/bill-payments', [BillPaymentController::class, 'showBillPaymentForm'])
-        ->name('bill-payments.create');
-
-    Route::post('/bill-payments', [BillPaymentController::class, 'processBillPayment'])
-        ->name('bill-payments.store');
-
-    // Mobile Recharge
-    Route::get('/mobile-recharges', [BillPaymentController::class, 'showRechargeForm'])
-        ->name('mobile-recharges.create');
-
-    Route::post('/mobile-recharges', [BillPaymentController::class, 'processRecharge'])
-        ->name('mobile-recharges.store');
-});
 // F20 - Scheduled Transfers
 Route::middleware('customer')->group(function () {
 
@@ -285,5 +294,30 @@ Route::middleware('customer')->group(function () {
     Route::post('/scheduled-transfers/{id}/cancel',
         [ScheduledTransferController::class, 'cancelSchedule'])
         ->name('scheduled-transfers.cancel');
+
+});
+
+// F15 - Staff Virtual Card Management
+Route::middleware('staff')->group(function () {
+
+    Route::get('/staff/virtual-cards', [VirtualCardController::class, 'staffIndex'])
+        ->name('staff.virtual-cards.index');
+
+    Route::post('/staff/virtual-cards', [VirtualCardController::class, 'staffStore'])
+        ->name('staff.virtual-cards.store');
+
+    Route::patch('/staff/virtual-cards/{id}/freeze', [VirtualCardController::class, 'staffToggleFreeze'])
+        ->name('staff.virtual-cards.freeze');
+
+    Route::patch('/staff/virtual-cards/{id}/limit', [VirtualCardController::class, 'staffUpdateLimit'])
+        ->name('staff.virtual-cards.limit');
+
+});
+
+// F15 - Customer Virtual Cards
+Route::middleware('customer')->group(function () {
+
+    Route::get('/virtual-cards', [VirtualCardController::class, 'index'])
+        ->name('virtual-cards.index');
 
 });
