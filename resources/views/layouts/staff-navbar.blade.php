@@ -1,3 +1,9 @@
+@php
+    $user = auth()->user();
+    $isStaff = $user && in_array($user->role, ['admin', 'staff']);
+    $isCustomer = $user && $user->role === 'customer';
+@endphp
+
 <style>
     .staff-navbar {
         background: #142d59;
@@ -9,6 +15,7 @@
         align-items: center;
         gap: 15px;
         flex-wrap: wrap;
+        margin-bottom: 20px;
     }
 
     .staff-navbar h2 {
@@ -45,7 +52,8 @@
 
     .staff-back-button {
         display: inline-block;
-        margin-top: 22px;
+        margin-top: 10px;
+        margin-bottom: 20px;
         padding: 11px 18px;
         background: #475569;
         color: white;
@@ -56,22 +64,38 @@
 </style>
 
 <div class="staff-navbar">
-    <h2>BankShield | Fraud Protection</h2>
+
+    <h2>BankShield | {{ $isCustomer ? 'Customer Banking' : 'Staff Management' }}</h2>
 
     <div class="staff-navbar-links">
 
-        <a href="{{ route('customers.index') }}">Customers</a>
+        @if ($isStaff)
 
-        <a href="{{ route('accounts.index') }}">Accounts</a>
+            <a href="{{ route('customers.index') }}">Customers</a>
 
-        <a href="{{ route('saved-receivers.index') }}">Saved Receivers</a>
+            <a href="{{ route('accounts.index') }}">Accounts</a>
 
-        <a href="{{ route('fraud.settings') }}">Fraud Settings</a>
+            <a href="{{ route('fraud.dashboard') }}">Fraud Protection</a>
+
+            <a href="{{ route('fraud.board') }}">Fraud Case Board</a>
+
+            <a href="{{ route('fraud.settings') }}">Fraud Limit Settings</a>
+
+            <a href="{{ route('saved-receivers.index') }}">Saved Receivers</a>
+
+        @endif
+
+        @if ($isCustomer)
+            <a href="{{ route('fixed-deposits.index') }}">My Fixed Deposits</a>
+            <a href="{{ route('loan-applications.index') }}">My Loans</a>
+        @endif
 
         <a href="{{ route('notifications.index') }}">
             Notifications
-            ({{ auth()->user()->userNotifications()->where('is_read', false)->count() }})
+            ({{ $user->userNotifications()->where('is_read', false)->count() }})
         </a>
+
+        <a href="{{ route('chat.index') }}">Support Chat</a>
 
         <form action="{{ route('logout') }}" method="POST" style="display:inline;">
             @csrf
@@ -81,6 +105,8 @@
     </div>
 </div>
 
-<a href="{{ route('fraud.dashboard') }}" class="staff-back-button">
-    Back to Dashboard
-</a>
+@if ($isStaff)
+    <a href="{{ route('fraud.dashboard') }}" class="staff-back-button">
+        Back to Fraud Dashboard
+    </a>
+@endif
