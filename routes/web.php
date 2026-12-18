@@ -12,14 +12,13 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\FraudSettingController;
 use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\FixedDepositController;
-<<<<<<< HEAD
+
 use App\Http\Controllers\BillPaymentController;
-=======
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\ChatController;
+
 use App\Http\Controllers\AgentChatController;
 use App\Http\Controllers\TransactionHistoryController;
->>>>>>> dca56fd39b7c244c7576159b3ce42cc2ba153478
 
 // Temporary F16 Demo Routes
 require __DIR__.'/f16-demo.php';
@@ -210,44 +209,10 @@ Route::middleware('customer')->group(function () {
         ->name('fixed-deposits.store');
 });
 
-<<<<<<< HEAD
-
-// =====================================
-// Bill Payment & Mobile Recharge Routes
-// Customer-only access
-// =====================================
-
-Route::middleware('customer')->group(function () {
-
-    // Bill Payment
-
-    Route::get('/bill-payments', [BillPaymentController::class, 'showBillPaymentForm'])
-        ->name('bill-payments.create');
-
-    Route::post('/bill-payments', [BillPaymentController::class, 'processBillPayment'])
-        ->name('bill-payments.store');
-
-    // Mobile Recharge
-
-    Route::get('/mobile-recharges', [BillPaymentController::class, 'showRechargeForm'])
-        ->name('mobile-recharges.create');
-
-    Route::post('/mobile-recharges', [BillPaymentController::class, 'processRecharge'])
-        ->name('mobile-recharges.store');
-
-});
-
-
-// =====================================
-// Fraud Verification Routes
-// Public customer verification links
-// =====================================
-=======
 // Customer Loan Applications
 Route::middleware('customer')->group(function () {
     Route::get('/loan-applications', [LoanController::class, 'index'])
         ->name('loan-applications.index');
->>>>>>> dca56fd39b7c244c7576159b3ce42cc2ba153478
 
     Route::get('/loan-applications/create', [LoanController::class, 'create'])
         ->name('loan-applications.create');
@@ -268,3 +233,24 @@ Route::get('/fraud/verify/{token}', [FraudProtectionController::class, 'showVeri
 
 Route::post('/fraud/verify/{token}', [FraudProtectionController::class, 'verifyTransaction'])
     ->name('fraud.verify.submit');
+
+
+// Bill Payment & Mobile Recharge
+Route::middleware('customer')->group(function () {
+
+    // Bill Payment
+    Route::get('/bill-payments', [BillPaymentController::class, 'showBillPaymentForm'])
+        ->name('bill-payments.create');
+
+    Route::post('/bill-payments', [BillPaymentController::class, 'processBillPayment'])
+        ->name('bill-payments.store');
+
+    // Mobile Recharge
+    Route::get('/mobile-recharges', [BillPaymentController::class, 'showRechargeForm'])
+        ->name('mobile-recharges.create');
+
+    Route::post('/mobile-recharges', [BillPaymentController::class, 'processRecharge'])
+        ->name('mobile-recharges.store');
+
+});
+
