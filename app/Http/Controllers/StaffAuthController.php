@@ -13,13 +13,13 @@ class StaffAuthController extends Controller
         return view('auth.login');
     }
 
-    // Process Admin, Staff, and Customer login
+    // Process Staff and Customer login
     public function login(Request $request)
     {
         $validated = $request->validate([
             'email' => 'required|email',
             'password' => 'required',
-            'role' => 'required|in:admin,staff,customer',
+            'role' => 'required|in:staff,customer',
         ]);
 
         $credentials = [
@@ -31,23 +31,11 @@ class StaffAuthController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
-            $user = Auth::user();
-
-            if ($user->role === 'staff') {
-                return redirect()->route('staff.chat.index');
-            }
-
-            if ($user->role === 'admin') {
+            if (Auth::user()->role === 'staff') {
                 return redirect()->intended(route('customers.index'));
             }
 
-            if ($user->role === 'customer') {
-                return redirect()->intended(route('fixed-deposits.index'));
-            }
-
-            Auth::logout();
-
-            return redirect()->route('login');
+            return redirect()->intended(route('fixed-deposits.index'));
         }
 
         return back()->withErrors([

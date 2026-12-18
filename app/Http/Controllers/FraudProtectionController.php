@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Account;
 use App\Models\FraudLog;
 use App\Models\FraudCase;
+use App\Models\User;
+use App\Models\UserNotification;
+use App\Models\FraudSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -12,9 +15,14 @@ class FraudProtectionController extends Controller
 {
     // Display Fraud Protection Dashboard
     public function dashboard()
-   {
-       return view('fraud.dashboard');
-   }
+    {
+        $unreadCount = UserNotification::where('user_id', auth()->id())
+            ->where('is_read', false)
+            ->count();
+
+        return view('fraud.dashboard', compact('unreadCount'));
+    }
+
     // Feature 11: Check transaction for suspicious activity
     public function checkTransaction(Request $request)
     {
@@ -25,20 +33,30 @@ class FraudProtectionController extends Controller
 
         $account = Account::findOrFail($request->account_id);
 
+        $settings = FraudSetting::firstOrCreate([], [
+            'max_transaction_limit' => 50000,
+            'max_frequency_count' => 2,
+            'frequency_time_window' => 10,
+        ]);
+
         $amount = $request->amount;
         $reasons = [];
 
         // Rule 1: Large transaction
-        if ($amount >= 50000) {
+        if ($amount >= $settings->max_transaction_limit) {
             $reasons[] = 'Unusually large transaction';
         }
 
-        // Rule 2: Multiple flagged transactions within 10 minutes
+        // Rule 2: Multiple transactions within configured time
         $recentTransactions = FraudLog::where('account_id', $account->id)
-            ->where('created_at', '>=', now()->subMinutes(10))
+            ->where(
+                'created_at',
+                '>=',
+                now()->subMinutes($settings->frequency_time_window)
+            )
             ->count();
 
-        if ($recentTransactions >= 2) {
+        if ($recentTransactions >= $settings->max_frequency_count) {
             $reasons[] = 'Multiple transactions within a short time';
         }
 
@@ -49,7 +67,6 @@ class FraudProtectionController extends Controller
 
         // If suspicious activity is detected
         if (count($reasons) > 0) {
-
             $plainToken = Str::random(64);
 
             $fraudLog = FraudLog::create([
@@ -66,6 +83,23 @@ class FraudProtectionController extends Controller
                 'fraud_log_id' => $fraudLog->id,
                 'stage' => 'new',
             ]);
+
+            // Notify staff members
+            $staffMembers = User::whereIn('role', ['admin', 'staff'])->get();
+
+            foreach ($staffMembers as $staff) {
+                UserNotification::create([
+                    'user_id' => $staff->id,
+                    'title' => 'Suspicious Transaction Detected',
+                    'message' => 'A suspicious transaction of BDT '
+                        . number_format($amount, 2)
+                        . ' was detected for account '
+                        . $account->account_number
+                        . '. Reason: '
+                        . implode(', ', $reasons),
+                    'is_read' => false,
+                ]);
+            }
 
             return response()->json([
                 'message' => 'Suspicious transaction detected. Verification is required.',
@@ -126,11 +160,8 @@ class FraudProtectionController extends Controller
         $fraudLog->verification_token_hash = null;
 
         if ($request->decision === 'yes') {
-
             $fraudLog->status = 'confirmed';
-
         } else {
-
             $fraudLog->status = 'denied';
 
             // Freeze the account if the customer denies the transaction
@@ -149,7 +180,7 @@ class FraudProtectionController extends Controller
     {
         $cases = FraudCase::with([
             'fraudLog.account.customer',
-            'assignedStaff'
+            'assignedStaff',
         ])->orderBy('created_at', 'desc')->get();
 
         return view('fraud.board', compact('cases'));

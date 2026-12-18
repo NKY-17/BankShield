@@ -1,578 +1,614 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BankShield - Transaction History</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <style>
-        /* Primary button: Apply Filters */
-        .btn-apply {
-            background: linear-gradient(135deg, #2563eb, #1d4ed8);
-            color: #ffffff;
-            border: none;
-            padding: 14px 36px;
-            font-size: 16px;
-            font-weight: 700;
-            border-radius: 12px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+@extends('layouts.staff')
+
+@section('title', 'Transaction History')
+@section('page-label', 'Transactions')
+
+@section('content')
+
+<style>
+    .transaction-stat {
+        background: white;
+        border: 1px solid #e9e6df;
+        border-radius: 12px;
+        padding: 22px;
+    }
+
+    .transaction-stat-label {
+        color: #7b8495;
+        font-size: 13px;
+    }
+
+    .transaction-stat-value {
+        font-size: 27px;
+        font-weight: 700;
+        margin-top: 9px;
+        color: #14243e;
+    }
+
+    .transaction-filter-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .transaction-field label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #344054;
+        margin-bottom: 8px;
+    }
+
+    .transaction-field input,
+    .transaction-field select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 11px 13px;
+        border: 1px solid #d8dce3;
+        border-radius: 7px;
+        background: white;
+        color: #263449;
+        font-size: 14px;
+    }
+
+    .transaction-field input:focus,
+    .transaction-field select:focus {
+        outline: none;
+        border-color: #b18b50;
+        box-shadow: 0 0 0 3px rgba(177, 139, 80, 0.12);
+    }
+
+    .transaction-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 20px;
+        border-radius: 7px;
+        border: none;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+    .transaction-btn-primary {
+        background: #14243e;
+        color: white;
+    }
+
+    .transaction-btn-primary:hover {
+        background: #203b62;
+    }
+
+    .transaction-btn-secondary {
+        background: #f1f2f4;
+        color: #344054;
+        border: 1px solid #e0e3e8;
+    }
+
+    .transaction-btn-secondary:hover {
+        background: #e5e7eb;
+    }
+
+    .transaction-type {
+        display: inline-block;
+        padding: 5px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .transaction-credit {
+        background: #e5f4eb;
+        color: #247447;
+    }
+
+    .transaction-debit {
+        background: #fce9e8;
+        color: #a94442;
+    }
+
+    .transaction-completed {
+        background: #e5f4eb;
+        color: #247447;
+    }
+
+    .transaction-pending {
+        background: #fff4df;
+        color: #996b20;
+    }
+
+    .statement-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding: 20px;
+        border: 1px solid #e9e6df;
+        border-radius: 10px;
+        margin-top: 14px;
+    }
+
+    .statement-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .statement-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 10px;
+        background: #f3eee4;
+        color: #9a753e;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+    }
+
+    .statement-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: #14243e;
+    }
+
+    .statement-description {
+        font-size: 12px;
+        color: #7b8495;
+        margin-top: 5px;
+    }
+
+    @media (max-width: 800px) {
+        .transaction-filter-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
-        .btn-apply:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 22px rgba(37, 99, 235, 0.5);
+    }
+
+    @media (max-width: 520px) {
+        .transaction-filter-grid {
+            grid-template-columns: 1fr;
         }
-        .btn-apply:active {
-            transform: translateY(0);
-            box-shadow: 0 3px 8px rgba(37, 99, 235, 0.4);
-        }
-        .btn-apply:focus-visible {
-            outline: 3px solid #93c5fd;
-            outline-offset: 2px;
+    }
+
+    @media print {
+        body * {
+            visibility: hidden !important;
         }
 
-        /* Secondary button: Clear Filters */
-        .btn-clear {
-            background-color: #f3f4f6;
-            color: #374151;
-            padding: 14px 28px;
-            font-size: 16px;
-            font-weight: 600;
-            border-radius: 12px;
-            border: 1px solid #d1d5db;
-            display: inline-flex;
-            align-items: center;
-            transition: background-color 0.2s ease;
-        }
-        .btn-clear:hover {
-            background-color: #e5e7eb;
+        #statement-print,
+        #statement-print * {
+            visibility: visible !important;
         }
 
-        /* Monthly statement cards */
-        .statement-card {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            border: 1px solid #e5e7eb;
-            border-radius: 14px;
-            padding: 20px 24px;
-            margin-bottom: 16px;
-            background: #ffffff;
-            transition: box-shadow 0.2s ease, border-color 0.2s ease;
-        }
-        .statement-card:last-child {
-            margin-bottom: 0;
-        }
-        .statement-card:hover {
-            border-color: #bfdbfe;
-            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.12);
-        }
-        .statement-info {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-        .statement-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
-            background: #eff6ff;
-            color: #2563eb;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        .statement-card h4 {
-            font-size: 18px;
-            font-weight: 700;
+        #statement-print {
+            display: block !important;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100%;
+            padding: 25px;
+            background: white;
             color: #111827;
-            margin: 0;
-        }
-        .statement-card p {
-            font-size: 14px;
-            color: #6b7280;
-            margin: 4px 0 0;
+            box-sizing: border-box;
         }
 
-        /* Download PDF button */
-        .btn-download {
-            background: linear-gradient(135deg, #2563eb, #1d4ed8);
-            color: #ffffff;
-            border: none;
-            padding: 14px 30px;
-            font-size: 16px;
-            font-weight: 700;
-            border-radius: 12px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        .no-print {
+            display: none !important;
         }
-        .btn-download svg {
-            transition: transform 0.2s ease;
-        }
-        .btn-download:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 22px rgba(37, 99, 235, 0.5);
-        }
-        .btn-download:hover svg {
-            transform: translateY(2px);
-        }
-        .btn-download:active {
-            transform: translateY(0);
-            box-shadow: 0 3px 8px rgba(37, 99, 235, 0.4);
-        }
-        .btn-download:focus-visible {
-            outline: 3px solid #93c5fd;
-            outline-offset: 2px;
-        }
+    }
+</style>
 
-        @media print {
-            body * {
-                visibility: hidden;
-            }
-            #statement-print,
-            #statement-print * {
-                visibility: visible;
-            }
-            #statement-print {
-                display: block !important;
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                padding: 24px;
-                color: #111827;
-            }
-            .no-print {
-                display: none !important;
-            }
-        }
-    </style>
-</head>
-<body class="bg-slate-100 min-h-screen">
-<div class="max-w-7xl mx-auto p-4 md:p-6">
-    <!-- Header -->
-    <header class="bg-blue-950 text-white p-6 rounded-xl mb-7 no-print">
-        <h1 class="text-3xl font-bold">BankShield</h1>
-        <p class="text-blue-200 mt-1">
-            Transaction History &amp; Statements
-        </p>
-        <p class="text-sm text-blue-200 mt-4">
-            Customer Banking Portal · Demonstration data
-        </p>
-    </header>
-    <!-- Page Title -->
-    <div class="mb-6 no-print">
-        <h2 class="text-2xl font-bold text-gray-800">
-            Transaction History
-        </h2>
-        <p class="text-gray-500 mt-1">
-            Search, filter, sort and review your transactions.
-        </p>
-        <p class="text-amber-700 text-sm mt-2">
+<div class="page-heading no-print">
+    <div>
+        <h1>Transaction History</h1>
+        <p>Monitor, search and review banking transactions and monthly statements.</p>
+    </div>
+</div>
+
+<div class="panel no-print" style="background: #fff8eb; border-color: #ead9b8; margin-bottom: 22px;">
+    <div style="font-size: 13px; color: #87642e;">
+        <strong>Demonstration Environment</strong>
+        <p style="margin: 5px 0 0;">
             These 20 records are sample data for the F19 demonstration,
             not real bank transactions.
         </p>
     </div>
-    <!-- Summary Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-7 no-print">
-        <div class="bg-white rounded-xl shadow-sm p-5">
-            <p class="text-gray-500 text-sm">Transactions Found</p>
-            <h3 class="text-3xl font-bold text-blue-900 mt-2">
-                {{ $totalTransactions }}
-            </h3>
-        </div>
-        <div class="bg-white rounded-xl shadow-sm p-5">
-            <p class="text-gray-500 text-sm">Total Credits Found</p>
-            <h3 class="text-2xl font-bold text-green-600 mt-2">
-                ৳{{ number_format($totalCredits, 2) }}
-            </h3>
-        </div>
-        <div class="bg-white rounded-xl shadow-sm p-5">
-            <p class="text-gray-500 text-sm">Total Debits Found</p>
-            <h3 class="text-2xl font-bold text-red-600 mt-2">
-                ৳{{ number_format($totalDebits, 2) }}
-            </h3>
+</div>
+
+<!-- Summary Cards -->
+<div class="stats-grid no-print">
+
+    <div class="transaction-stat">
+        <div class="transaction-stat-label">Transactions Found</div>
+        <div class="transaction-stat-value">
+            {{ $totalTransactions }}
         </div>
     </div>
-    <!-- Search and Filters -->
-    <section class="bg-white rounded-xl shadow-sm p-6 mb-7 no-print">
-        <h3 class="font-bold text-lg mb-5">
-            Search &amp; Filter Transactions
-        </h3>
-        <form action="{{ route('transactions.index') }}" method="GET">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <!-- Search -->
-                <div>
-                    <label for="search" class="block text-sm font-medium mb-2">
-                        Search
-                    </label>
-                    <input
-                        id="search"
-                        name="search"
-                        type="text"
-                        value="{{ $search }}"
-                        placeholder="Transaction ID or description"
-                        class="w-full border rounded-lg p-3"
-                    >
-                </div>
-                <!-- Transaction Type -->
-                <div>
-                    <label for="type" class="block text-sm font-medium mb-2">
-                        Transaction Type
-                    </label>
-                    <select
-                        id="type"
-                        name="type"
-                        class="w-full border rounded-lg p-3"
-                    >
-                        <option value="">All Types</option>
-                        <option value="Credit"
-                            {{ $type === 'Credit' ? 'selected' : '' }}>
-                            Credit
-                        </option>
-                        <option value="Debit"
-                            {{ $type === 'Debit' ? 'selected' : '' }}>
-                            Debit
-                        </option>
-                    </select>
-                </div>
-                <!-- Sorting -->
-                <div>
-                    <label for="sort" class="block text-sm font-medium mb-2">
-                        Sort By
-                    </label>
-                    <select
-                        id="sort"
-                        name="sort"
-                        class="w-full border rounded-lg p-3"
-                    >
-                        <option value="newest"
-                            {{ $sort === 'newest' ? 'selected' : '' }}>
-                            Newest First
-                        </option>
-                        <option value="oldest"
-                            {{ $sort === 'oldest' ? 'selected' : '' }}>
-                            Oldest First
-                        </option>
-                        <option value="highest"
-                            {{ $sort === 'highest' ? 'selected' : '' }}>
-                            Highest Amount
-                        </option>
-                        <option value="lowest"
-                            {{ $sort === 'lowest' ? 'selected' : '' }}>
-                            Lowest Amount
-                        </option>
-                    </select>
-                </div>
-                <!-- From Date -->
-                <div>
-                    <label for="from" class="block text-sm font-medium mb-2">
-                        From Date
-                    </label>
-                    <input
-                        id="from"
-                        type="date"
-                        name="from"
-                        value="{{ $from }}"
-                        class="w-full border rounded-lg p-3"
-                    >
-                </div>
-                <!-- To Date -->
-                <div>
-                    <label for="to" class="block text-sm font-medium mb-2">
-                        To Date
-                    </label>
-                    <input
-                        id="to"
-                        type="date"
-                        name="to"
-                        value="{{ $to }}"
-                        class="w-full border rounded-lg p-3"
-                    >
-                </div>
-                <!-- Minimum Amount -->
-                <div>
-                    <label for="min_amount" class="block text-sm font-medium mb-2">
-                        Minimum Amount (৳)
-                    </label>
-                    <input
-                        id="min_amount"
-                        type="number"
-                        name="min_amount"
-                        min="0"
-                        step="0.01"
-                        value="{{ $minAmount }}"
-                        placeholder="Minimum amount"
-                        class="w-full border rounded-lg p-3"
-                    >
-                </div>
-                <!-- Maximum Amount -->
-                <div>
-                    <label for="max_amount" class="block text-sm font-medium mb-2">
-                        Maximum Amount (৳)
-                    </label>
-                    <input
-                        id="max_amount"
-                        type="number"
-                        name="max_amount"
-                        min="0"
-                        step="0.01"
-                        value="{{ $maxAmount }}"
-                        placeholder="Maximum amount"
-                        class="w-full border rounded-lg p-3"
-                    >
-                </div>
-            </div>
-            <!-- Action Buttons -->
-            <div class="flex flex-wrap items-center gap-4 mt-6">
-                <!-- Apply Filters Button -->
-                <button type="submit" class="btn-apply">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
-                         fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                              d="M3 4h18l-7 8v6l-4 2v-8L3 4z" />
-                    </svg>
-                    Apply Filters
-                </button>
-                <!-- Clear Filters Button -->
-                <a href="{{ route('transactions.index') }}" class="btn-clear">
-                    Clear Filters
-                </a>
-            </div>
-        </form>
-    </section>
-    <!-- Transaction Table -->
-    <section class="bg-white rounded-xl shadow-sm overflow-hidden mb-7 no-print">
-        <div class="p-6 border-b">
-            <h3 class="font-bold text-lg">All Transactions</h3>
-            <p class="text-gray-500 text-sm mt-1">
-                Showing {{ $totalTransactions }} matching transactions
-                out of {{ count($allTransactions) }} sample records
-            </p>
+
+    <div class="transaction-stat">
+        <div class="transaction-stat-label">Total Credits Found</div>
+        <div class="transaction-stat-value" style="color: #247447;">
+            ৳{{ number_format($totalCredits, 2) }}
         </div>
-        <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left">
-                <thead class="bg-slate-100 text-gray-600">
-                    <tr>
-                        <th class="p-4">Transaction ID</th>
-                        <th class="p-4">Date</th>
-                        <th class="p-4">Description</th>
-                        <th class="p-4">Type</th>
-                        <th class="p-4">Amount</th>
-                        <th class="p-4">Status</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y">
-                    @forelse($transactions as $transaction)
-                        <tr class="hover:bg-slate-50">
-                            <td class="p-4 font-semibold text-blue-800">
-                                {{ $transaction['id'] }}
-                            </td>
-                            <td class="p-4 whitespace-nowrap">
-                                {{ $transaction['date'] }}
-                            </td>
-                            <td class="p-4">
-                                {{ $transaction['description'] }}
-                            </td>
-                            <td class="p-4">
-                                @if($transaction['type'] === 'Credit')
-                                    <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">
-                                        Credit
-                                    </span>
-                                @else
-                                    <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs font-semibold">
-                                        Debit
-                                    </span>
-                                @endif
-                            </td>
-                            <td class="p-4 font-semibold whitespace-nowrap">
-                                @if($transaction['type'] === 'Credit')
-                                    <span class="text-green-600">
-                                        +৳{{ number_format($transaction['amount'], 2) }}
-                                    </span>
-                                @else
-                                    <span class="text-red-600">
-                                        -৳{{ number_format($transaction['amount'], 2) }}
-                                    </span>
-                                @endif
-                            </td>
-                            <td class="p-4">
-                                <span class="px-3 py-1 rounded-full text-xs font-semibold
-                                    {{ $transaction['status'] === 'Completed'
-                                        ? 'bg-green-100 text-green-700'
-                                        : 'bg-yellow-100 text-yellow-700' }}">
-                                    {{ $transaction['status'] }}
-                                </span>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="p-10 text-center text-gray-500">
-                                No transactions found. Try changing your search or filters.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+    </div>
+
+    <div class="transaction-stat">
+        <div class="transaction-stat-label">Total Debits Found</div>
+        <div class="transaction-stat-value" style="color: #a94442;">
+            ৳{{ number_format($totalDebits, 2) }}
         </div>
-    </section>
-    <!-- Monthly Statements -->
-    <section class="bg-white rounded-xl shadow-sm p-6 mb-7 no-print">
-        <h3 class="text-xl font-bold mb-2">
-            Monthly Account Statements
-        </h3>
-        <p class="text-gray-500 text-sm mb-5">
-            Download or print your monthly account statements as PDF.
+    </div>
+
+</div>
+
+<!-- Search and Filters -->
+<div class="panel no-print">
+
+    <div style="margin-bottom: 23px;">
+        <h3 style="margin: 0 0 6px;">Search & Filter Transactions</h3>
+        <p style="color: #7b8495; font-size: 13px; margin: 0;">
+            Find transactions using keywords, dates, types and amount ranges.
         </p>
+    </div>
 
-        <!-- November -->
-        <div class="statement-card">
-            <div class="statement-info">
-                <div class="statement-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                         fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                </div>
-                <div>
-                    <h4>November 2026</h4>
-                    <p>Monthly account statement</p>
-                </div>
+    <form action="{{ route('transactions.index') }}" method="GET">
+
+        <div class="transaction-filter-grid">
+
+            <div class="transaction-field">
+                <label for="search">Search</label>
+                <input
+                    id="search"
+                    name="search"
+                    type="text"
+                    value="{{ $search }}"
+                    placeholder="Transaction ID or description"
+                >
             </div>
 
-            <button type="button" class="btn-download" onclick="printStatement('2026-11')">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
-                     fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                          d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
-                </svg>
-                Download PDF
+            <div class="transaction-field">
+                <label for="type">Transaction Type</label>
+                <select id="type" name="type">
+                    <option value="">All Types</option>
+                    <option value="Credit" {{ $type === 'Credit' ? 'selected' : '' }}>
+                        Credit
+                    </option>
+                    <option value="Debit" {{ $type === 'Debit' ? 'selected' : '' }}>
+                        Debit
+                    </option>
+                </select>
+            </div>
+
+            <div class="transaction-field">
+                <label for="sort">Sort By</label>
+                <select id="sort" name="sort">
+                    <option value="newest" {{ $sort === 'newest' ? 'selected' : '' }}>
+                        Newest First
+                    </option>
+                    <option value="oldest" {{ $sort === 'oldest' ? 'selected' : '' }}>
+                        Oldest First
+                    </option>
+                    <option value="highest" {{ $sort === 'highest' ? 'selected' : '' }}>
+                        Highest Amount
+                    </option>
+                    <option value="lowest" {{ $sort === 'lowest' ? 'selected' : '' }}>
+                        Lowest Amount
+                    </option>
+                </select>
+            </div>
+
+            <div class="transaction-field">
+                <label for="from">From Date</label>
+                <input id="from" type="date" name="from" value="{{ $from }}">
+            </div>
+
+            <div class="transaction-field">
+                <label for="to">To Date</label>
+                <input id="to" type="date" name="to" value="{{ $to }}">
+            </div>
+
+            <div class="transaction-field">
+                <label for="min_amount">Minimum Amount (৳)</label>
+                <input
+                    id="min_amount"
+                    type="number"
+                    name="min_amount"
+                    min="0"
+                    step="0.01"
+                    value="{{ $minAmount }}"
+                    placeholder="Minimum amount"
+                >
+            </div>
+
+            <div class="transaction-field">
+                <label for="max_amount">Maximum Amount (৳)</label>
+                <input
+                    id="max_amount"
+                    type="number"
+                    name="max_amount"
+                    min="0"
+                    step="0.01"
+                    value="{{ $maxAmount }}"
+                    placeholder="Maximum amount"
+                >
+            </div>
+
+        </div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px;">
+
+            <button type="submit" class="transaction-btn transaction-btn-primary">
+                Apply Filters
             </button>
-        </div>
 
-        <!-- October -->
-        <div class="statement-card">
-            <div class="statement-info">
-                <div class="statement-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                         fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                </div>
-                <div>
-                    <h4>October 2026</h4>
-                    <p>Monthly account statement</p>
-                </div>
-            </div>
+            <a href="{{ route('transactions.index') }}"
+               class="transaction-btn transaction-btn-secondary">
+                Clear Filters
+            </a>
 
-            <button type="button" class="btn-download" onclick="printStatement('2026-10')">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
-                     fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                          d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
-                </svg>
-                Download PDF
-            </button>
         </div>
-    </section>
-    <!-- Printable Statement -->
-    <section id="statement-print" class="hidden">
-        <div class="border-b-2 border-blue-900 pb-5 mb-6">
-            <h1 class="text-3xl font-bold text-blue-950">
-                BANKSHIELD
-            </h1>
-            <h2 class="text-xl font-semibold mt-4">
-                Monthly Account Statement
-            </h2>
-            <p id="statement-period" class="mt-2"></p>
-            <p>Account Holder: Demo Customer</p>
-        </div>
-        <div class="grid grid-cols-3 gap-4 mb-7">
-            <div class="border p-4 rounded-lg">
-                <p class="text-sm">Total Credits</p>
-                <h3 id="statement-credits" class="font-bold text-xl"></h3>
-            </div>
-            <div class="border p-4 rounded-lg">
-                <p class="text-sm">Total Debits</p>
-                <h3 id="statement-debits" class="font-bold text-xl"></h3>
-            </div>
-            <div class="border p-4 rounded-lg">
-                <p class="text-sm">Net Movement</p>
-                <h3 id="statement-net" class="font-bold text-xl"></h3>
-            </div>
-        </div>
-        <h3 class="font-bold text-lg mb-3">
-            Transaction Details
-        </h3>
-        <table class="w-full border-collapse text-sm">
+    </form>
+</div>
+
+<!-- Transaction Table -->
+<div class="panel no-print" style="padding: 0; overflow: hidden;">
+
+    <div style="padding: 22px; border-bottom: 1px solid #e9e6df;">
+        <h3 style="margin: 0 0 6px;">All Transactions</h3>
+        <p style="font-size: 13px; color: #7b8495; margin: 0;">
+            Showing {{ $totalTransactions }} matching transactions
+            out of {{ count($allTransactions) }} sample records.
+        </p>
+    </div>
+
+    <div class="table-wrap">
+        <table>
             <thead>
-                <tr class="bg-gray-100">
-                    <th class="border p-3 text-left">Date</th>
-                    <th class="border p-3 text-left">ID</th>
-                    <th class="border p-3 text-left">Description</th>
-                    <th class="border p-3 text-left">Type</th>
-                    <th class="border p-3 text-right">Amount</th>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Status</th>
                 </tr>
             </thead>
-            <tbody id="statement-rows"></tbody>
+
+            <tbody>
+                @forelse($transactions as $transaction)
+                    <tr>
+                        <td style="font-weight: 700; color: #203b62;">
+                            {{ $transaction['id'] }}
+                        </td>
+
+                        <td style="white-space: nowrap;">
+                            {{ $transaction['date'] }}
+                        </td>
+
+                        <td>
+                            {{ $transaction['description'] }}
+                        </td>
+
+                        <td>
+                            @if($transaction['type'] === 'Credit')
+                                <span class="transaction-type transaction-credit">
+                                    Credit
+                                </span>
+                            @else
+                                <span class="transaction-type transaction-debit">
+                                    Debit
+                                </span>
+                            @endif
+                        </td>
+
+                        <td style="font-weight: 700; white-space: nowrap;">
+                            @if($transaction['type'] === 'Credit')
+                                <span style="color: #247447;">
+                                    +৳{{ number_format($transaction['amount'], 2) }}
+                                </span>
+                            @else
+                                <span style="color: #a94442;">
+                                    -৳{{ number_format($transaction['amount'], 2) }}
+                                </span>
+                            @endif
+                        </td>
+
+                        <td>
+                            <span class="transaction-type
+                                {{ $transaction['status'] === 'Completed'
+                                    ? 'transaction-completed'
+                                    : 'transaction-pending' }}">
+                                {{ $transaction['status'] }}
+                            </span>
+                        </td>
+                    </tr>
+
+                @empty
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 40px; color: #7b8495;">
+                            No transactions found. Try changing your search or filters.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
         </table>
-        <p class="text-xs text-gray-500 mt-8">
-            Demonstration statement generated using sample data.
-            Not an official bank statement.
-        </p>
-    </section>
-    <!-- Footer -->
-    <footer class="text-center text-gray-500 text-sm py-5 no-print">
-        © {{ date('Y') }} BankShield. All rights reserved.
-    </footer>
+    </div>
 </div>
+
+<!-- Monthly Statements -->
+<div class="panel no-print">
+
+    <div style="margin-bottom: 20px;">
+        <h3 style="margin: 0 0 6px;">Monthly Account Statements</h3>
+        <p style="font-size: 13px; color: #7b8495; margin: 0;">
+            Generate and print your monthly account statements as PDF.
+        </p>
+    </div>
+
+    <div class="statement-card">
+        <div class="statement-info">
+            <div class="statement-icon">▤</div>
+            <div>
+                <div class="statement-title">November 2026</div>
+                <div class="statement-description">Monthly account statement</div>
+            </div>
+        </div>
+
+        <button type="button"
+                class="transaction-btn transaction-btn-primary"
+                onclick="printStatement('2026-11')">
+            ↓ Download PDF
+        </button>
+    </div>
+
+    <div class="statement-card">
+        <div class="statement-info">
+            <div class="statement-icon">▤</div>
+            <div>
+                <div class="statement-title">October 2026</div>
+                <div class="statement-description">Monthly account statement</div>
+            </div>
+        </div>
+
+        <button type="button"
+                class="transaction-btn transaction-btn-primary"
+                onclick="printStatement('2026-10')">
+            ↓ Download PDF
+        </button>
+    </div>
+
+</div>
+
+<!-- Printable Statement -->
+<section id="statement-print" style="display: none;">
+
+    <div style="border-bottom: 2px solid #14243e; padding-bottom: 20px; margin-bottom: 25px;">
+        <h1 style="font-size: 30px; font-weight: 800; color: #14243e;">
+            BANKSHIELD
+        </h1>
+
+        <h2 style="font-size: 21px; font-weight: 700; margin-top: 15px;">
+            Monthly Account Statement
+        </h2>
+
+        <p id="statement-period" style="margin-top: 10px;"></p>
+        <p>Account Holder: Demo Customer</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 25px;">
+
+        <div style="border: 1px solid #ddd; padding: 15px; border-radius: 8px;">
+            <p>Total Credits</p>
+            <h3 id="statement-credits" style="font-weight: 700; font-size: 19px;"></h3>
+        </div>
+
+        <div style="border: 1px solid #ddd; padding: 15px; border-radius: 8px;">
+            <p>Total Debits</p>
+            <h3 id="statement-debits" style="font-weight: 700; font-size: 19px;"></h3>
+        </div>
+
+        <div style="border: 1px solid #ddd; padding: 15px; border-radius: 8px;">
+            <p>Net Movement</p>
+            <h3 id="statement-net" style="font-weight: 700; font-size: 19px;"></h3>
+        </div>
+
+    </div>
+
+    <h3 style="font-weight: 700; font-size: 18px; margin-bottom: 12px;">
+        Transaction Details
+    </h3>
+
+    <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+        <thead>
+            <tr style="background: #f1f2f4;">
+                <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Date</th>
+                <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">ID</th>
+                <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Description</th>
+                <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Type</th>
+                <th style="border: 1px solid #ddd; padding: 10px; text-align: right;">Amount</th>
+            </tr>
+        </thead>
+
+        <tbody id="statement-rows"></tbody>
+    </table>
+
+    <p style="font-size: 11px; color: #777; margin-top: 30px;">
+        Demonstration statement generated using sample data.
+        Not an official bank statement.
+    </p>
+
+</section>
+
+<div class="no-print" style="text-align: center; color: #9299a5; font-size: 12px; padding: 20px;">
+    © {{ date('Y') }} BankShield. All rights reserved.
+</div>
+
 <script>
 const allTransactions = @json($allTransactions);
+
 function printStatement(month) {
     const rows = allTransactions.filter(t => t.date.startsWith(month));
+
     const credits = rows
         .filter(t => t.type === 'Credit')
         .reduce((sum, t) => sum + Number(t.amount), 0);
+
     const debits = rows
         .filter(t => t.type === 'Debit')
         .reduce((sum, t) => sum + Number(t.amount), 0);
+
     const [year, monthNumber] = month.split('-').map(Number);
+
     const monthName = new Date(year, monthNumber - 1, 1)
         .toLocaleString('en-US', { month: 'long' });
+
     document.getElementById('statement-period').textContent =
         `Statement Period: ${monthName} 1 – ${new Date(year, monthNumber, 0).getDate()}, ${year}`;
+
     document.getElementById('statement-credits').textContent =
         '৳' + credits.toLocaleString('en-BD', {minimumFractionDigits: 2});
+
     document.getElementById('statement-debits').textContent =
         '৳' + debits.toLocaleString('en-BD', {minimumFractionDigits: 2});
+
     document.getElementById('statement-net').textContent =
         '৳' + (credits - debits).toLocaleString('en-BD', {minimumFractionDigits: 2});
-    document.getElementById('statement-rows').innerHTML = rows.map(t =>
-        `<tr>
-            <td class="border p-3">${t.date}</td>
-            <td class="border p-3">${t.id}</td>
-            <td class="border p-3">${t.description}</td>
-            <td class="border p-3">${t.type}</td>
-            <td class="border p-3 text-right">
-                ৳${Number(t.amount).toLocaleString('en-BD', {minimumFractionDigits: 2})}
-            </td>
-        </tr>`
-    ).join('');
+
+    const statementRows = document.getElementById('statement-rows');
+    statementRows.replaceChildren();
+
+    rows.forEach(t => {
+        const tr = document.createElement('tr');
+
+        [t.date, t.id, t.description, t.type].forEach(value => {
+            const td = document.createElement('td');
+            td.style.border = '1px solid #ddd';
+            td.style.padding = '10px';
+            td.textContent = value;
+            tr.appendChild(td);
+        });
+
+        const amountCell = document.createElement('td');
+        amountCell.style.border = '1px solid #ddd';
+        amountCell.style.padding = '10px';
+        amountCell.style.textAlign = 'right';
+        amountCell.textContent =
+            '৳' + Number(t.amount).toLocaleString('en-BD', {minimumFractionDigits: 2});
+
+        tr.appendChild(amountCell);
+        statementRows.appendChild(tr);
+    });
+
+    const statement = document.getElementById('statement-print');
+    statement.style.display = 'block';
+
     window.print();
+
+    statement.style.display = 'none';
 }
 </script>
-</body>
-</html>
+
+@endsection

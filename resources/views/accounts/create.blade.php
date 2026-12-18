@@ -1,161 +1,123 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Account | BankShield</title>
+@extends('layouts.staff')
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            margin: 0;
-            padding: 30px;
-        }
+@section('title', 'Create Bank Account')
+@section('page-label', 'Account Management')
 
-        .container {
-            max-width: 700px;
-            margin: auto;
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-        }
-
-        .navbar {
-            background: #142d59;
-            color: white;
-            padding: 15px 25px;
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 25px;
-        }
-
-        .navbar h2 {
-            margin: 0;
-            font-size: 22px;
-        }
-
-        .navbar a {
-            color: white;
-            text-decoration: none;
-            margin-left: 20px;
-            font-weight: bold;
-            padding: 9px 12px;
-            border-radius: 6px;
-        }
-
-        .navbar a:hover,
-        .navbar a.active {
-            background: #1e40af;
-        }
-
-        h1 {
-            color: #1e3a8a;
-        }
-
-        label {
-            display: block;
-            margin-top: 18px;
-            margin-bottom: 7px;
-            font-weight: bold;
-        }
-
-        input, select {
-            width: 100%;
-            padding: 11px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            box-sizing: border-box;
-        }
-
-        button {
-            background: #15803d;
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 6px;
-            cursor: pointer;
-            margin-top: 25px;
-            font-size: 15px;
-        }
-
-        button:hover {
-            background: #166534;
-        }
-
-        .error {
-            color: #dc2626;
-            font-size: 14px;
-            margin-top: 5px;
-        }
-    </style>
-</head>
-
-<body>
-
-<div class="container">
-
-    <div class="navbar">
-        <h2>🛡️ BankShield</h2>
-
-        <div>
-            <a href="{{ route('customers.index') }}">Customers</a>
-            <a href="{{ route('accounts.index') }}" class="active">Accounts</a>
-        </div>
+@section('content')
+<div class="page-heading">
+    <div>
+        <h1>Create Bank Account</h1>
+        <p>Open a new savings or current account for an existing customer.</p>
     </div>
 
-    <h1>Create Bank Account</h1>
+    <a href="{{ route('accounts.index') }}" class="btn btn-secondary">
+        ← Back to Accounts
+    </a>
+</div>
 
-    @if ($errors->any())
-        <div class="error">
+@if ($errors->any())
+    <div class="error">
+        <strong>Please correct the following errors:</strong>
+        <ul style="margin: 8px 0 0; padding-left: 20px;">
             @foreach ($errors->all() as $error)
-                <p>{{ $error }}</p>
+                <li>{{ $error }}</li>
             @endforeach
-        </div>
-    @endif
+        </ul>
+    </div>
+@endif
+
+@if (session('success'))
+    <div class="success">{{ session('success') }}</div>
+@endif
+
+<div class="panel" style="max-width: 850px;">
+    <div style="margin-bottom: 25px;">
+        <h3 style="margin: 0 0 7px;">Account Information</h3>
+        <p style="color: #7b8495; font-size: 14px; margin: 0;">
+            Enter the customer and account details below.
+        </p>
+    </div>
 
     <form action="{{ route('accounts.store') }}" method="POST">
         @csrf
 
-        <label>Select Customer</label>
+        <div style="margin-bottom: 22px;">
+            <label for="customer_id" style="display: block; margin-bottom: 9px; font-weight: 600;">
+                Select Customer <span style="color: #b77935;">*</span>
+            </label>
 
-        <select name="customer_id" required>
-            <option value="">Choose a customer</option>
+            <select name="customer_id" id="customer_id" class="form-control" required>
+                <option value="">Choose a customer</option>
 
-            @foreach ($customers as $customer)
-                <option value="{{ $customer->id }}" {{ old('customer_id') == $customer->id ? 'selected' : '' }}>
-                    {{ $customer->first_name }}
-                    {{ $customer->last_name }}
-                    ({{ $customer->customer_number }})
+                @foreach ($customers as $customer)
+                    <option value="{{ $customer->id }}"
+                        {{ old('customer_id') == $customer->id ? 'selected' : '' }}>
+                        {{ $customer->first_name }}
+                        {{ $customer->last_name }}
+                        ({{ $customer->customer_number }})
+                    </option>
+                @endforeach
+            </select>
+
+            @error('customer_id')
+                <div class="error">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div style="margin-bottom: 22px;">
+            <label for="account_type" style="display: block; margin-bottom: 9px; font-weight: 600;">
+                Account Type <span style="color: #b77935;">*</span>
+            </label>
+
+            <select name="account_type" id="account_type" class="form-control" required>
+                <option value="">Choose account type</option>
+                <option value="savings" {{ old('account_type') == 'savings' ? 'selected' : '' }}>
+                    Savings Account
                 </option>
-            @endforeach
-        </select>
+                <option value="current" {{ old('account_type') == 'current' ? 'selected' : '' }}>
+                    Current Account
+                </option>
+            </select>
 
-        <label>Account Type</label>
+            @error('account_type')
+                <div class="error">{{ $message }}</div>
+            @enderror
+        </div>
 
-        <select name="account_type" required>
-            <option value="">Choose account type</option>
-            <option value="savings" {{ old('account_type') == 'savings' ? 'selected' : '' }}>Savings</option>
-            <option value="current" {{ old('account_type') == 'current' ? 'selected' : '' }}>Current</option>
-        </select>
+        <div style="margin-bottom: 28px;">
+            <label for="balance" style="display: block; margin-bottom: 9px; font-weight: 600;">
+                Initial Balance (৳) <span style="color: #b77935;">*</span>
+            </label>
 
-        <label>Initial Balance (৳)</label>
+            <input
+                type="number"
+                name="balance"
+                id="balance"
+                class="form-control"
+                step="0.01"
+                min="0"
+                value="{{ old('balance', '0.00') }}"
+                required
+            >
 
-        <input
-            type="number"
-            name="balance"
-            step="0.01"
-            min="0"
-            value="{{ old('balance', '0.00') }}"
-            required
-        >
+            @error('balance')
+                <div class="error">{{ $message }}</div>
+            @enderror
 
-        <button type="submit">Create Account</button>
+            <p style="color: #7b8495; font-size: 12px; margin-top: 7px;">
+                Enter the amount to be deposited when opening this account.
+            </p>
+        </div>
+
+        <div style="border-top: 1px solid #e9e6df; padding-top: 22px; display: flex; gap: 12px; flex-wrap: wrap;">
+            <button type="submit" class="btn">
+                Create Account
+            </button>
+
+            <a href="{{ route('accounts.index') }}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
     </form>
-
 </div>
-
-</body>
-</html>
+@endsection

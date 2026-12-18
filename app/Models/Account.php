@@ -31,4 +31,9 @@ class Account extends Model
     {
         return $this->hasMany(FraudLog::class);
     }
+
+    public function loanApplications(): HasMany
+    {
+        return $this->hasMany(LoanApplication::class);
+    }
 }

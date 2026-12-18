@@ -1,127 +1,134 @@
+@extends('layouts.staff')
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Saved Receivers - BankShield</title>
-    <style>
-        body {
-            font-family: Arial;
-            background: #f4f6f9;
-            padding: 30px;
-        }
-        .container {
-            max-width: 1000px;
-            margin: auto;
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-        th, td {
-            padding: 12px;
-            border: 1px solid #ddd;
-            text-align: left;
-        }
-        th {
-            background: #1e293b;
-            color: white;
-        }
-        a, button {
-            padding: 8px 12px;
-            text-decoration: none;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-        .add {
-            background: #16a34a;
-            color: white;
-        }
-        .edit {
-            background: #2563eb;
-            color: white;
-        }
-        .delete {
-            background: #dc2626;
-            color: white;
-        }
-    </style>
-</head>
-<body>
+@section('title', 'Saved Receivers')
+@section('page-label', 'Saved Receivers')
 
-<div class="container">
+@section('content')
+<div class="page-heading">
+    <div>
+        <h1>Saved Receivers</h1>
+        <p>Manage your saved beneficiaries and their banking details.</p>
+    </div>
 
-    <h2>BankShield - Saved Receivers</h2>
-
-    <p>Manage your saved bank receivers.</p>
-
-    <a href="{{ route('saved-receivers.create') }}" class="add">
+    <a href="{{ route('saved-receivers.create') }}" class="btn">
         + Add New Receiver
     </a>
-
-    @if(session('success'))
-        <p style="color: green;">
-            {{ session('success') }}
-        </p>
-    @endif
-
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Receiver Name</th>
-                <th>Bank Name</th>
-                <th>Account Number</th>
-                <th>Nickname</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            @forelse($receivers as $receiver)
-                <tr>
-                    <td>{{ $receiver->id }}</td>
-                    <td>{{ $receiver->receiver_name }}</td>
-                    <td>{{ $receiver->bank_name }}</td>
-                    <td>
-                        ••••{{ substr($receiver->account_number, -4) }}
-                    </td>
-                    <td>{{ $receiver->nickname ?? 'N/A' }}</td>
-                    <td>
-                        <a class="edit"
-                           href="{{ route('saved-receivers.edit', $receiver->id) }}">
-                            Edit
-                        </a>
-
-                        <form action="{{ route('saved-receivers.destroy', $receiver->id) }}"
-                              method="POST"
-                              style="display:inline;">
-                            @csrf
-                            @method('DELETE')
-
-                            <button type="submit" class="delete"
-                                onclick="return confirm('Are you sure you want to delete this receiver?')">
-                                Delete
-                            </button>
-                        </form>
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="6" style="text-align:center;">
-                        No saved receivers found.
-                    </td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
-
 </div>
 
-</body>
-</html>
+@if (session('success'))
+    <div class="success">{{ session('success') }}</div>
+@endif
+
+@if (session('error'))
+    <div class="error">{{ session('error') }}</div>
+@endif
+
+<div class="stats-grid">
+    <div class="panel">
+        <div style="color: #7b8495; font-size: 13px;">Total Saved Receivers</div>
+        <div style="font-size: 27px; font-weight: 700; color: #14243e; margin-top: 8px;">
+            {{ $receivers->count() }}
+        </div>
+    </div>
+
+    <div class="panel">
+        <div style="color: #7b8495; font-size: 13px;">Saved Beneficiaries</div>
+        <div style="font-size: 15px; font-weight: 600; color: #14243e; margin-top: 12px;">
+            Your trusted transfer contacts
+        </div>
+    </div>
+</div>
+
+<div class="panel">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;">
+        <div>
+            <h3 style="margin: 0 0 5px;">Beneficiary Directory</h3>
+            <p style="color: #7b8495; font-size: 13px; margin: 0;">
+                View and manage your saved receiver information.
+            </p>
+        </div>
+
+        <span style="font-size: 13px; color: #7b8495;">
+            {{ $receivers->count() }} receiver(s)
+        </span>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Receiver Name</th>
+                    <th>Bank Name</th>
+                    <th>Account Number</th>
+                    <th>Nickname</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @forelse($receivers as $receiver)
+                    <tr>
+                        <td>#{{ $receiver->id }}</td>
+
+                        <td style="font-weight: 600; color: #14243e;">
+                            {{ $receiver->receiver_name }}
+                        </td>
+
+                        <td>{{ $receiver->bank_name }}</td>
+
+                        <td style="font-family: monospace; letter-spacing: 1px;">
+                            ••••{{ substr($receiver->account_number, -4) }}
+                        </td>
+
+                        <td>{{ $receiver->nickname ?: 'N/A' }}</td>
+
+                        <td>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                <a
+                                    href="{{ route('saved-receivers.edit', $receiver->id) }}"
+                                    class="btn btn-secondary"
+                                    style="font-size: 12px; padding: 7px 12px;"
+                                >
+                                    Edit
+                                </a>
+
+                                <form
+                                    action="{{ route('saved-receivers.destroy', $receiver->id) }}"
+                                    method="POST"
+                                    onsubmit="return confirm('Are you sure you want to delete this receiver?')"
+                                >
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button
+                                        type="submit"
+                                        class="btn"
+                                        style="background: #a94442; font-size: 12px; padding: 7px 12px;"
+                                    >
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 35px; color: #7b8495;">
+                            <div style="font-size: 16px; font-weight: 600; color: #14243e;">
+                                No Saved Receivers
+                            </div>
+                            <p style="margin: 7px 0 15px;">
+                                Add a beneficiary to keep their banking details accessible.
+                            </p>
+                            <a href="{{ route('saved-receivers.create') }}" class="btn">
+                                + Add First Receiver
+                            </a>
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+@endsection

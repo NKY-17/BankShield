@@ -1,156 +1,100 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fraud Dashboard | BankShield</title>
+@extends('layouts.staff')
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            margin: 0;
-            padding: 30px;
-        }
+@section('title', 'Fraud Protection | BankShield')
 
-        .container {
-            max-width: 1100px;
-            margin: auto;
-        }
-
-        .navbar {
-            background: #142d59;
-            color: white;
-            padding: 18px 25px;
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .navbar h2 {
-            margin: 0;
-        }
-
-        .navbar a {
-            color: white;
-            text-decoration: none;
-            margin-left: 15px;
-            font-weight: bold;
-        }
-
-        .logout-button {
-            background: #dc2626;
-            color: white;
-            border: none;
-            padding: 10px 15px;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        h1 {
-            color: #1e3a8a;
-            margin-top: 30px;
-        }
-
-        .description {
-            color: #64748b;
-            margin-bottom: 30px;
-        }
-
-        .cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 25px;
-        }
-
-        .card {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
-        }
-
-        .card h2 {
-            color: #1e3a8a;
-        }
-
-        .card p {
-            color: #64748b;
-            line-height: 1.6;
-        }
-
-        .card a {
-            display: inline-block;
-            margin-top: 15px;
-            background: #1e40af;
-            color: white;
-            padding: 11px 18px;
-            border-radius: 6px;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        .card a:hover {
-            background: #1e3a8a;
-        }
-    </style>
-</head>
-
-<body>
-
-<div class="container">
-
-    <div class="navbar">
-        <h2>BankShield | Fraud Protection</h2>
-
-        <div>
-            <a href="{{ route('customers.index') }}">Customers</a>
-
-            <form action="{{ route('logout') }}" method="POST" style="display:inline;">
-                @csrf
-                <button type="submit" class="logout-button">Logout</button>
-            </form>
+@section('content')
+<div class="page-heading">
+    <div>
+        <div style="color:#a18a5b;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:9px;">
+            SECURITY & RISK MANAGEMENT
         </div>
+        <h1>Fraud Protection</h1>
+        <p>Monitor suspicious activity and manage fraud investigations across BankShield.</p>
     </div>
-
-    <h1>Fraud Protection Dashboard</h1>
-
-    <p class="description">
-        Manage suspicious transactions and investigate potential fraud activities.
-    </p>
-
-    <div class="cards">
-
-        <div class="card">
-            <h2>Fraud Detection</h2>
-
-            <p>
-                Check transactions for suspicious activity using predefined
-                fraud detection rules.
-            </p>
-
-            <a href="{{ route('fraud.board') }}">
-                View Fraud Cases
-            </a>
-        </div>
-
-        <div class="card">
-            <h2>Fraud Case Board</h2>
-
-            <p>
-                Review flagged transactions, add investigation notes,
-                and update case stages.
-            </p>
-
-            <a href="{{ route('fraud.board') }}">
-                Open Case Board
-            </a>
-        </div>
-
-    </div>
-
 </div>
 
-</body>
-</html>
+<div class="stats-grid" style="margin-bottom:28px;">
+    <div class="panel">
+        <div style="color:#8a8f9b;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;">
+            Protection Status
+        </div>
+        <div style="font-size:25px;font-weight:700;color:#1c684d;margin-top:12px;">
+            Active
+        </div>
+        <p style="color:#858b98;font-size:13px;margin:7px 0 0;">
+            Rule-based fraud monitoring
+        </p>
+    </div>
+
+    <div class="panel">
+        <div style="color:#8a8f9b;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;">
+            Detection System
+        </div>
+        <div style="font-size:25px;font-weight:700;color:#17243b;margin-top:12px;">
+            Operational
+        </div>
+        <p style="color:#858b98;font-size:13px;margin:7px 0 0;">
+            Predefined security rules
+        </p>
+    </div>
+</div>
+
+<div style="margin-bottom:16px;">
+    <h2 style="font-size:19px;color:#17243b;margin:0 0 6px;">Fraud Management</h2>
+    <p style="color:#858b98;font-size:13px;margin:0;">
+        Select a workspace to continue.
+    </p>
+</div>
+
+<div class="stats-grid">
+    <div class="panel" style="padding:28px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+            <div style="width:46px;height:46px;border-radius:12px;background:#f3eee3;display:flex;align-items:center;justify-content:center;color:#9a7b42;font-size:22px;">
+                ◈
+            </div>
+            <span style="font-size:10px;font-weight:700;letter-spacing:1px;color:#9a7b42;">
+                DETECTION
+            </span>
+        </div>
+
+        <h3 style="font-size:19px;color:#17243b;margin:0 0 10px;">
+            Fraud Detection
+        </h3>
+
+        <p style="font-size:13px;line-height:1.7;color:#737d8d;margin:0 0 22px;">
+            Evaluate transactions against predefined fraud detection rules and identify potentially suspicious activity.
+        </p>
+
+        <a href="{{ route('fraud.board') }}"
+           class="btn"
+           style="display:inline-block;text-decoration:none;">
+            View Fraud Cases →
+        </a>
+    </div>
+
+    <div class="panel" style="padding:28px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+            <div style="width:46px;height:46px;border-radius:12px;background:#e9eef5;display:flex;align-items:center;justify-content:center;color:#243d60;font-size:22px;">
+                ▤
+            </div>
+            <span style="font-size:10px;font-weight:700;letter-spacing:1px;color:#526783;">
+                INVESTIGATION
+            </span>
+        </div>
+
+        <h3 style="font-size:19px;color:#17243b;margin:0 0 10px;">
+            Fraud Case Board
+        </h3>
+
+        <p style="font-size:13px;line-height:1.7;color:#737d8d;margin:0 0 22px;">
+            Review flagged transactions, document investigation findings, and update the status of fraud cases.
+        </p>
+
+        <a href="{{ route('fraud.board') }}"
+           class="btn"
+           style="display:inline-block;text-decoration:none;">
+            Open Case Board →
+        </a>
+    </div>
+</div>
+@endsection
