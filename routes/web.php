@@ -11,6 +11,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\FraudSettingController;
 use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\FixedDepositController;
+use App\Http\Controllers\BillPaymentController;
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\AgentChatController;
@@ -217,6 +218,37 @@ Route::middleware('customer')->group(function () {
 
 });
 
+
+// =====================================
+// Bill Payment & Mobile Recharge Routes
+// Customer-only access
+// =====================================
+
+Route::middleware('customer')->group(function () {
+
+    // Bill Payment
+
+    Route::get('/bill-payments', [BillPaymentController::class, 'showBillPaymentForm'])
+        ->name('bill-payments.create');
+
+    Route::post('/bill-payments', [BillPaymentController::class, 'processBillPayment'])
+        ->name('bill-payments.store');
+
+    // Mobile Recharge
+
+    Route::get('/mobile-recharges', [BillPaymentController::class, 'showRechargeForm'])
+        ->name('mobile-recharges.create');
+
+    Route::post('/mobile-recharges', [BillPaymentController::class, 'processRecharge'])
+        ->name('mobile-recharges.store');
+
+});
+
+
+// =====================================
+// Fraud Verification Routes
+// Public customer verification links
+// =====================================
 // Customer Loan Applications
 Route::middleware('customer')->group(function () {
 
