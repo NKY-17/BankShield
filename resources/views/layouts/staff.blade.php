@@ -627,6 +627,12 @@
                 Customers
             </a>
 
+            <a href="{{ route('staff.virtual-cards.index') }}"
+               class="nav-link {{ request()->routeIs('staff.virtual-cards.*') ? 'active' : '' }}">
+                <span class="nav-icon">?</span>
+                Virtual Card Management
+            </a>
+
             <a href="{{ route('accounts.index') }}"
                class="nav-link {{ request()->routeIs('accounts.*') ? 'active' : '' }}">
                 <span class="nav-icon">▣</span>

@@ -276,17 +276,26 @@ Route::get('/fraud/verify/{token}', [FraudProtectionController::class, 'showVeri
 Route::post('/fraud/verify/{token}', [FraudProtectionController::class, 'verifyTransaction'])
     ->name('fraud.verify.submit');
 
-// F15 - Virtual Card Management
+// F15 - Staff Virtual Card Management
+Route::middleware('staff')->group(function () {
+    Route::get('/staff/virtual-cards', [VirtualCardController::class, 'staffIndex'])
+        ->name('staff.virtual-cards.index');
+
+    Route::post('/staff/virtual-cards', [VirtualCardController::class, 'staffStore'])
+        ->name('staff.virtual-cards.store');
+
+    Route::patch('/staff/virtual-cards/{id}/freeze', [VirtualCardController::class, 'staffToggleFreeze'])
+        ->name('staff.virtual-cards.freeze');
+
+    Route::patch('/staff/virtual-cards/{id}/limit', [VirtualCardController::class, 'staffUpdateLimit'])
+        ->name('staff.virtual-cards.limit');
+});
+
+// F15 - Customer Virtual Cards
 Route::middleware('customer')->group(function () {
     Route::get('/virtual-cards', [VirtualCardController::class, 'index'])
         ->name('virtual-cards.index');
 
-    Route::post('/virtual-cards', [VirtualCardController::class, 'store'])
-        ->name('virtual-cards.store');
-
     Route::patch('/virtual-cards/{id}/freeze', [VirtualCardController::class, 'toggleFreeze'])
         ->name('virtual-cards.freeze');
-
-    Route::patch('/virtual-cards/{id}/limit', [VirtualCardController::class, 'updateLimit'])
-        ->name('virtual-cards.limit');
 });
