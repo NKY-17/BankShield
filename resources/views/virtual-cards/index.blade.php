@@ -3,7 +3,7 @@
 @section('content')
 <div class="container">
     <h2>My Virtual Cards</h2>
-    <p>View and manage your virtual card.</p>
+    <p>View your virtual card. Please contact bank staff to freeze or unfreeze it.</p>
 
     @if(session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
@@ -28,13 +28,7 @@
                 ?{{ number_format((float) $card->daily_limit, 2) }}
             </p>
 
-            <form method="POST" action="{{ route('virtual-cards.freeze', $card->id) }}">
-                @csrf
-                @method('PATCH')
-                <button type="submit" class="btn btn-warning">
-                    {{ $card->is_frozen ? 'Unfreeze Card' : 'Freeze Card' }}
-                </button>
-            </form>
+
         </div>
     @empty
         <p>You do not have a virtual card yet. Please contact bank staff.</p>

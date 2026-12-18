@@ -296,6 +296,5 @@ Route::middleware('customer')->group(function () {
     Route::get('/virtual-cards', [VirtualCardController::class, 'index'])
         ->name('virtual-cards.index');
 
-    Route::patch('/virtual-cards/{id}/freeze', [VirtualCardController::class, 'toggleFreeze'])
-        ->name('virtual-cards.freeze');
+
 });
