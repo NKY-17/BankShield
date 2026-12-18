@@ -1,0 +1,54 @@
+BANKSHIELD — SCHEDULED TRANSFERS PATCH
+
+This patch adds only the Scheduled Transfers feature files. It does not replace or modify any existing teammate feature files.
+
+1) Copy the folders app/, database/, and resources/ from this patch into the matching BankShield project folders, merging folders when Windows asks. Do not replace existing files.
+
+2) Add this relationship inside app/Models/User.php (inside the User class):
+    public function scheduledTransfers(): HasMany
+    {
+        return $this->hasMany(ScheduledTransfer::class);
+    }
+User.php already imports HasMany. Add the method near savedReceivers(). Do not add another HasMany import.
+
+3) Add these imports at the top of routes/web.php:
+    use App\Http\Controllers\ScheduledTransferController;
+
+Then append these routes near the bottom of routes/web.php:
+    // F20 — Scheduled Transfers
+    Route::middleware('customer')->group(function () {
+        Route::get('/scheduled-transfers', [ScheduledTransferController::class, 'index'])->name('scheduled-transfers.index');
+        Route::get('/scheduled-transfers/create', [ScheduledTransferController::class, 'create'])->name('scheduled-transfers.create');
+        Route::post('/scheduled-transfers', [ScheduledTransferController::class, 'createSchedule'])->name('scheduled-transfers.store');
+        Route::get('/scheduled-transfers/{id}/edit', [ScheduledTransferController::class, 'edit'])->name('scheduled-transfers.edit');
+        Route::put('/scheduled-transfers/{id}', [ScheduledTransferController::class, 'modifySchedule'])->name('scheduled-transfers.update');
+        Route::post('/scheduled-transfers/{id}/pause', [ScheduledTransferController::class, 'pauseSchedule'])->name('scheduled-transfers.pause');
+        Route::post('/scheduled-transfers/{id}/resume', [ScheduledTransferController::class, 'resumeSchedule'])->name('scheduled-transfers.resume');
+        Route::post('/scheduled-transfers/{id}/cancel', [ScheduledTransferController::class, 'cancelSchedule'])->name('scheduled-transfers.cancel');
+    });
+
+4) Automatic processing:
+Add this import to routes/console.php:
+    use Illuminate\Support\Facades\Schedule;
+Then add:
+    Schedule::command('scheduled-transfers:process')->everyMinute()->withoutOverlapping();
+
+5) In VS Code terminal, from the BankShield project root:
+    php artisan migrate
+    php artisan optimize:clear
+    php artisan route:list --path=scheduled-transfers
+    php artisan list
+
+6) Start the app:
+    php artisan serve
+
+In a second VS Code terminal, start Laravel's scheduler:
+    php artisan schedule:work
+
+Open:
+    http://127.0.0.1:8000/scheduled-transfers
+
+Log in using a customer account, not a staff account. Add a Saved Receiver first if you do not already have one.
+
+Important demo limitation:
+The current BankShield repository has SavedReceiver and Account models but no actual money-transfer/settlement module or transaction ledger. The command therefore demonstrates scheduled execution by debiting the customer's first active account and updating the schedule. It cannot credit an external bank account. A schedule is only automatically processed while `php artisan schedule:work` (or a server cron scheduler) is running. If there is no active account or the balance is insufficient, the transfer is skipped and retried on a later scheduler run.

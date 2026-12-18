@@ -56,6 +56,12 @@ class User extends Authenticatable
         return $this->hasMany(SavedReceiver::class);
     }
 
+    // Scheduled transfers belonging to this user
+    public function scheduledTransfers(): HasMany
+    {
+        return $this->hasMany(ScheduledTransfer::class);
+    }
+
     // Customer profile belonging to this user
     public function customer(): HasOne
     {

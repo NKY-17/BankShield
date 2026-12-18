@@ -12,13 +12,12 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\FraudSettingController;
 use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\FixedDepositController;
-
 use App\Http\Controllers\BillPaymentController;
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\ChatController;
-
 use App\Http\Controllers\AgentChatController;
 use App\Http\Controllers\TransactionHistoryController;
+use App\Http\Controllers\ScheduledTransferController;
 
 // Temporary F16 Demo Routes
 require __DIR__.'/f16-demo.php';
@@ -45,6 +44,7 @@ Route::post('/customer/logout', [CustomerAuthController::class, 'logout'])
 
 // Customer Live Support Chat
 Route::middleware('auth')->group(function () {
+
     Route::get('/support-chat', function () {
         return view('chat');
     })->name('chat.interface');
@@ -84,6 +84,7 @@ Route::resource('saved-receivers', SavedReceiverController::class)
 
 // Staff Live Support Chat
 Route::middleware(['auth', 'f16.demo.staff'])->group(function () {
+
     Route::get('/staff/chat', [AgentChatController::class, 'index'])
         ->name('staff.chat.index');
 
@@ -196,12 +197,10 @@ Route::middleware('staff')->group(function () {
 
 // Customer Fixed Deposits
 Route::middleware('customer')->group(function () {
+
     Route::get('/fixed-deposits', [FixedDepositController::class, 'index'])
         ->name('fixed-deposits.index');
-});
 
-// Only customers can create fixed deposits
-Route::middleware('customer')->group(function () {
     Route::get('/fixed-deposits/create', [FixedDepositController::class, 'create'])
         ->name('fixed-deposits.create');
 
@@ -211,6 +210,7 @@ Route::middleware('customer')->group(function () {
 
 // Customer Loan Applications
 Route::middleware('customer')->group(function () {
+
     Route::get('/loan-applications', [LoanController::class, 'index'])
         ->name('loan-applications.index');
 
@@ -234,8 +234,7 @@ Route::get('/fraud/verify/{token}', [FraudProtectionController::class, 'showVeri
 Route::post('/fraud/verify/{token}', [FraudProtectionController::class, 'verifyTransaction'])
     ->name('fraud.verify.submit');
 
-
-// Bill Payment & Mobile Recharge
+// Bill Payment and Mobile Recharge
 Route::middleware('customer')->group(function () {
 
     // Bill Payment
@@ -251,6 +250,40 @@ Route::middleware('customer')->group(function () {
 
     Route::post('/mobile-recharges', [BillPaymentController::class, 'processRecharge'])
         ->name('mobile-recharges.store');
+});
+// F20 - Scheduled Transfers
+Route::middleware('customer')->group(function () {
+
+    Route::get('/scheduled-transfers',
+        [ScheduledTransferController::class, 'index'])
+        ->name('scheduled-transfers.index');
+
+    Route::get('/scheduled-transfers/create',
+        [ScheduledTransferController::class, 'create'])
+        ->name('scheduled-transfers.create');
+
+    Route::post('/scheduled-transfers',
+        [ScheduledTransferController::class, 'createSchedule'])
+        ->name('scheduled-transfers.store');
+
+    Route::get('/scheduled-transfers/{id}/edit',
+        [ScheduledTransferController::class, 'edit'])
+        ->name('scheduled-transfers.edit');
+
+    Route::put('/scheduled-transfers/{id}',
+        [ScheduledTransferController::class, 'modifySchedule'])
+        ->name('scheduled-transfers.update');
+
+    Route::post('/scheduled-transfers/{id}/pause',
+        [ScheduledTransferController::class, 'pauseSchedule'])
+        ->name('scheduled-transfers.pause');
+
+    Route::post('/scheduled-transfers/{id}/resume',
+        [ScheduledTransferController::class, 'resumeSchedule'])
+        ->name('scheduled-transfers.resume');
+
+    Route::post('/scheduled-transfers/{id}/cancel',
+        [ScheduledTransferController::class, 'cancelSchedule'])
+        ->name('scheduled-transfers.cancel');
 
 });
-
