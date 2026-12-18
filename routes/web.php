@@ -12,6 +12,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\StaffAuthController;
 use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\FixedDepositController;
+use App\Http\Controllers\BillPaymentController;
 
 // =====================================
 // Temporary F16 Demo Routes
@@ -203,6 +204,33 @@ Route::middleware('customer')->group(function () {
     Route::post('/fixed-deposits', [FixedDepositController::class, 'store'])
         ->name('fixed-deposits.store');
 });
+
+
+// =====================================
+// Bill Payment & Mobile Recharge Routes
+// Customer-only access
+// =====================================
+
+Route::middleware('customer')->group(function () {
+
+    // Bill Payment
+
+    Route::get('/bill-payments', [BillPaymentController::class, 'showBillPaymentForm'])
+        ->name('bill-payments.create');
+
+    Route::post('/bill-payments', [BillPaymentController::class, 'processBillPayment'])
+        ->name('bill-payments.store');
+
+    // Mobile Recharge
+
+    Route::get('/mobile-recharges', [BillPaymentController::class, 'showRechargeForm'])
+        ->name('mobile-recharges.create');
+
+    Route::post('/mobile-recharges', [BillPaymentController::class, 'processRecharge'])
+        ->name('mobile-recharges.store');
+
+});
+
 
 // =====================================
 // Fraud Verification Routes
