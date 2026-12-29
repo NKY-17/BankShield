@@ -13,13 +13,24 @@ use App\Http\Controllers\StaffAuthController;
 use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\FixedDepositController;
 use App\Http\Controllers\LoanController;
-
+use App\Http\Controllers\AccountOpeningController;
 // =====================================
 // Temporary F16 Demo Routes
 // =====================================
 
 require __DIR__.'/f16-demo.php';
+// Feature 6: Online Account Opening
+Route::get('/account-opening',
+[AccountOpeningController::class, 'create'])
+    ->name('account-opening.create');
 
+Route::post('/account-opening',
+[AccountOpeningController::class, 'store'])
+    ->name('account-opening.store');
+
+Route::get('/account-opening/track/{tracking_token}',
+[AccountOpeningController::class, 'track'])
+    ->name('account-opening.track');
 // =====================================
 // Homepage
 // =====================================
@@ -259,3 +270,41 @@ Route::get('/fraud/verify/{token}', [FraudProtectionController::class, 'showVeri
 
 Route::post('/fraud/verify/{token}', [FraudProtectionController::class, 'verifyTransaction'])
     ->name('fraud.verify.submit');
+
+// Feature 6: Staff Account Opening Management
+Route::middleware('staff')->group(function () {
+    Route::get('/staff/account-opening-applications', [AccountOpeningController::class, 'staffIndex'])
+        ->name('staff.account-opening.index');
+
+    Route::get('/staff/account-opening-applications/{id}', [AccountOpeningController::class, 'staffShow'])
+        ->name('staff.account-opening.show');
+
+    Route::post('/staff/account-opening-applications/{id}/meeting', [AccountOpeningController::class, 'scheduleMeeting'])
+        ->name('staff.account-opening.meeting');
+
+    Route::get('/staff/account-opening-applications/{id}/nid/{side}', [AccountOpeningController::class, 'downloadNid'])
+        ->name('staff.account-opening.nid');
+
+    Route::post('/staff/account-opening-applications/{id}/kyc', [AccountOpeningController::class, 'updateKyc'])
+        ->name('staff.account-opening.kyc');
+
+    Route::post('/staff/account-opening-applications/{id}/approve', [AccountOpeningController::class, 'approve'])
+        ->name('staff.account-opening.approve');
+
+    Route::post('/staff/account-opening-applications/{id}/reject', [AccountOpeningController::class, 'reject'])
+        ->name('staff.account-opening.reject');
+
+    Route::post('/staff/account-opening-applications/{id}/resend-password', [AccountOpeningController::class, 'resendPasswordSetup'])
+        ->name('staff.account-opening.password.resend');
+});
+
+// Feature 6: Applicant Password Setup
+Route::get('/account-opening/set-password/{token}', [
+    \App\Http\Controllers\AccountOpeningPasswordController::class,
+    'show'
+])->name('account-opening.password.show');
+
+Route::post('/account-opening/set-password', [
+    \App\Http\Controllers\AccountOpeningPasswordController::class,
+    'update'
+])->name('account-opening.password.update');
