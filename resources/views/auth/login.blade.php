@@ -249,6 +249,32 @@
             box-shadow: 0 7px 18px rgba(16, 36, 66, 0.16);
         }
 
+        .open-account-prompt {
+            text-align: center;
+            margin-top: 22px;
+            color: #778397;
+            font-size: 12px;
+        }
+
+        .open-account-button {
+            display: inline-block;
+            margin-top: 9px;
+            padding: 10px 22px;
+            border: 1px solid #c7a66b;
+            border-radius: 7px;
+            background: #fbf8f1;
+            color: #80602f;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .open-account-button:hover {
+            background: #f3ead8;
+            border-color: #a9854d;
+        }
+
         .error {
             background: #fff5f3;
             border: 1px solid #f0c9c3;
@@ -430,6 +456,14 @@
                 </button>
 
             </form>
+
+                    <div class="open-account-prompt">
+                <div>Don't have a BankShield account yet?</div>
+
+                <a href="{{ route('account-opening.create') }}" class="open-account-button">
+                    Open an Account →
+                </a>
+            </div>
 
             <div class="security-note">
                 <span>◆</span> Secure access to your banking account

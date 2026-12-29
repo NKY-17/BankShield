@@ -140,7 +140,7 @@ textarea:focus {
 <nav>
     <strong>BankShield</strong>
     <span style="float:right">
-        <a href="/">Back to Home</a>
+        <a href="{{ route('login') }}">← Back to Login</a>
     </span>
 </nav>
 

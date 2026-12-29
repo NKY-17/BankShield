@@ -645,6 +645,13 @@
                 Loan Applications
             </a>
 
+            {{-- FEATURE 6: ONLINE ACCOUNT OPENING --}}
+            <a href="{{ route('staff.account-opening.index') }}"
+               class="nav-link {{ request()->routeIs('staff.account-opening.*') ? 'active' : '' }}">
+                <span class="nav-icon">▣</span>
+                Account Opening Applications
+            </a>
+
             <a href="{{ route('transactions.index') }}"
                class="nav-link {{ request()->routeIs('transactions.*') ? 'active' : '' }}">
                 <span class="nav-icon">⇄</span>
