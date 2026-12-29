@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -614,7 +615,8 @@
             </div>
         </div>
 
-        {{-- STAFF AND ADMIN NAVIGATION --}}
+        {{-- STAFF NAVIGATION --}}
+
         @if ($isStaff)
 
             <div class="nav-section">OVERVIEW</div>
@@ -623,6 +625,12 @@
                class="nav-link {{ request()->routeIs('customers.*') ? 'active' : '' }}">
                 <span class="nav-icon">◈</span>
                 Customers
+            </a>
+
+            <a href="{{ route('staff.virtual-cards.index') }}"
+               class="nav-link {{ request()->routeIs('staff.virtual-cards.*') ? 'active' : '' }}">
+                <span class="nav-icon">?</span>
+                Virtual Card Management
             </a>
 
             <a href="{{ route('accounts.index') }}"
@@ -667,9 +675,21 @@
             <div class="nav-section">SECURITY & SUPPORT</div>
 
             <a href="{{ route('fraud.dashboard') }}"
-               class="nav-link {{ request()->routeIs('fraud.*') ? 'active' : '' }}">
+               class="nav-link {{ request()->routeIs('fraud.dashboard') ? 'active' : '' }}">
                 <span class="nav-icon">⬡</span>
                 Fraud Protection
+            </a>
+
+            <a href="{{ route('fraud.board') }}"
+               class="nav-link {{ request()->routeIs('fraud.board') || request()->routeIs('fraud.cases.*') ? 'active' : '' }}">
+                <span class="nav-icon">▤</span>
+                Fraud Case Board
+            </a>
+
+            <a href="{{ route('fraud.settings') }}"
+               class="nav-link {{ request()->routeIs('fraud.settings*') ? 'active' : '' }}">
+                <span class="nav-icon">⚙</span>
+                Fraud Limit Settings
             </a>
 
             <a href="{{ route('chat.index') }}"
@@ -681,9 +701,17 @@
         @endif
 
         {{-- CUSTOMER NAVIGATION --}}
+
         @if ($isCustomer)
 
             <div class="nav-section">MY BANKING</div>
+
+            <a href="{{ route('notifications.index') }}"
+               class="nav-link {{ request()->routeIs('notifications.*') ? 'active' : '' }}">
+                <span class="nav-icon">♧</span>
+                Notifications
+                ({{ $user->userNotifications()->where('is_read', false)->count() }})
+            </a>
 
             <a href="{{ route('fixed-deposits.index') }}"
                class="nav-link {{ request()->routeIs('fixed-deposits.*') ? 'active' : '' }}">
@@ -695,6 +723,12 @@
                class="nav-link {{ request()->routeIs('loan-applications.*') ? 'active' : '' }}">
                 <span class="nav-icon">▤</span>
                 My Loans
+            </a>
+
+            <a href="{{ route('virtual-cards.index') }}"
+               class="nav-link {{ request()->routeIs('virtual-cards.*') ? 'active' : '' }}">
+                <span class="nav-icon">▣</span>
+                My Virtual Cards
             </a>
 
             <div class="nav-section">SUPPORT</div>

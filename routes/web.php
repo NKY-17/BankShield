@@ -3,53 +3,46 @@
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\FraudProtectionController;
-use App\Http\Controllers\ChatController;
-use App\Http\Controllers\AgentChatController;
-use App\Http\Controllers\TransactionHistoryController;
 use App\Http\Controllers\SavedReceiverController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\StaffAuthController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\FraudSettingController;
 use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\FixedDepositController;
+use App\Http\Controllers\BillPaymentController;
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\AccountOpeningController;
-// =====================================
-// Temporary F16 Demo Routes
-// =====================================
+use App\Http\Controllers\ChatController;
+use App\Http\Controllers\AgentChatController;
+use App\Http\Controllers\TransactionHistoryController;
+use App\Http\Controllers\ScheduledTransferController;
+use App\Http\Controllers\VirtualCardController;
 
+// F16 - Live Support Chat Demo Routes
 require __DIR__.'/f16-demo.php';
-// Feature 6: Online Account Opening
-Route::get('/account-opening',
-[AccountOpeningController::class, 'create'])
+
+// Feature 6 - Public Online Account Opening
+Route::get('/account-opening', [AccountOpeningController::class, 'create'])
     ->name('account-opening.create');
 
-Route::post('/account-opening',
-[AccountOpeningController::class, 'store'])
+Route::post('/account-opening', [AccountOpeningController::class, 'store'])
     ->name('account-opening.store');
 
-Route::get('/account-opening/track/{tracking_token}',
-[AccountOpeningController::class, 'track'])
+Route::get('/account-opening/track/{tracking_token}', [AccountOpeningController::class, 'track'])
     ->name('account-opening.track');
-// =====================================
-// Homepage
-// =====================================
 
+// Homepage
 Route::get('/', function () {
     return view('welcome');
 });
 
-// =====================================
 // F19 - Transaction History
-// =====================================
-
 Route::get('/transactions', [TransactionHistoryController::class, 'index'])
     ->name('transactions.index');
 
-// =====================================
-// F16 - Customer Login and Logout
-// =====================================
-
+// Customer Login and Logout
 Route::get('/customer/login', [CustomerAuthController::class, 'showLogin'])
     ->name('customer.login');
 
@@ -60,10 +53,21 @@ Route::post('/customer/logout', [CustomerAuthController::class, 'logout'])
     ->middleware('auth')
     ->name('customer.logout');
 
-// =====================================
-// F16 - Customer Live Support Chat
-// =====================================
+// Shared Notifications for Customers and Staff
+Route::middleware('auth')->group(function () {
 
+    Route::get('/notifications', [NotificationController::class, 'index'])
+        ->name('notifications.index');
+
+    Route::patch('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])
+        ->name('notifications.read');
+
+    Route::patch('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])
+        ->name('notifications.read-all');
+
+});
+
+// Customer Live Support Chat
 Route::middleware('auth')->group(function () {
 
     Route::get('/support-chat', function () {
@@ -87,12 +91,10 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/chat/{conversation}/resolve', [ChatController::class, 'resolve'])
         ->name('chat.resolve');
+
 });
 
-// =====================================
-// Central Login and Logout
-// =====================================
-
+// Staff Login and Logout
 Route::get('/staff/login', [StaffAuthController::class, 'showLogin'])
     ->name('login');
 
@@ -102,18 +104,11 @@ Route::post('/staff/login', [StaffAuthController::class, 'login'])
 Route::post('/staff/logout', [StaffAuthController::class, 'logout'])
     ->name('logout');
 
-// =====================================
-// Saved Receiver Routes
-// =====================================
-
+// Saved Receivers
 Route::resource('saved-receivers', SavedReceiverController::class)
     ->except(['show']);
 
-// =====================================
-// F16 - Staff Live Support Chat
-// Normal staff + temporary local demo
-// =====================================
-
+// Staff Live Support Chat
 Route::middleware(['auth', 'f16.demo.staff'])->group(function () {
 
     Route::get('/staff/chat', [AgentChatController::class, 'index'])
@@ -133,16 +128,13 @@ Route::middleware(['auth', 'f16.demo.staff'])->group(function () {
 
     Route::post('/staff/chat/{conversation}/resolve', [AgentChatController::class, 'resolve'])
         ->name('staff.chat.resolve');
+
 });
 
-// =====================================
-// Admin and Staff Protected Routes
-// =====================================
-
+// Staff Protected Routes
 Route::middleware('staff')->group(function () {
 
-    // Customer Management
-
+    // Customer Management - Feature 9
     Route::get('/customers', [CustomerController::class, 'index'])
         ->name('customers.index');
 
@@ -161,8 +153,7 @@ Route::middleware('staff')->group(function () {
     Route::get('/customers/search', [CustomerController::class, 'search'])
         ->name('customers.search');
 
-    // Account Management
-
+    // Account Management - Feature 9
     Route::get('/accounts', [AccountController::class, 'index'])
         ->name('accounts.index');
 
@@ -182,7 +173,6 @@ Route::middleware('staff')->group(function () {
         ->name('accounts.close');
 
     // F11 and F12 - Fraud Protection
-
     Route::post('/fraud/check', [FraudProtectionController::class, 'checkTransaction'])
         ->name('fraud.check');
 
@@ -198,8 +188,14 @@ Route::middleware('staff')->group(function () {
     Route::post('/accounts/check-fraud', [AccountController::class, 'checkFraud'])
         ->name('accounts.check-fraud');
 
-    // Loan Application Routes - Staff Review
+    // F14 - Fraud Limit Settings
+    Route::get('/fraud/settings', [FraudSettingController::class, 'index'])
+        ->name('fraud.settings');
 
+    Route::put('/fraud/settings', [FraudSettingController::class, 'update'])
+        ->name('fraud.settings.update');
+
+    // Staff Loan Application Review - Feature 7
     Route::get('/staff/loan-applications', [LoanController::class, 'staffIndex'])
         ->name('staff.loan-applications.index');
 
@@ -212,67 +208,10 @@ Route::middleware('staff')->group(function () {
     Route::post('/staff/loan-applications/{id}/reject', [LoanController::class, 'reject'])
         ->name('staff.loan-applications.reject');
 
-    // Staff: Download loan documents
-
     Route::get('/staff/loan-applications/documents/{id}/download', [LoanController::class, 'downloadDocument'])
         ->name('staff.loan-applications.documents.download');
-});
 
-// =====================================
-// Fixed Deposit Routes
-// =====================================
-
-Route::middleware('auth')->group(function () {
-    Route::get('/fixed-deposits', [FixedDepositController::class, 'index'])
-        ->name('fixed-deposits.index');
-});
-
-// Only customers can create fixed deposits
-Route::middleware('customer')->group(function () {
-    Route::get('/fixed-deposits/create', [FixedDepositController::class, 'create'])
-        ->name('fixed-deposits.create');
-
-    Route::post('/fixed-deposits', [FixedDepositController::class, 'store'])
-        ->name('fixed-deposits.store');
-});
-
-// =====================================
-// Loan Application Routes - Customers
-// =====================================
-
-Route::middleware('customer')->group(function () {
-
-    Route::get('/loan-applications', [LoanController::class, 'index'])
-        ->name('loan-applications.index');
-
-    Route::get('/loan-applications/create', [LoanController::class, 'create'])
-        ->name('loan-applications.create');
-
-    Route::post('/loan-applications', [LoanController::class, 'store'])
-        ->name('loan-applications.store');
-
-    Route::get('/loan-applications/{id}', [LoanController::class, 'show'])
-        ->name('loan-applications.show');
-
-    // Customer: Download own loan documents
-
-    Route::get('/loan-applications/documents/{id}/download', [LoanController::class, 'downloadDocument'])
-        ->name('loan-applications.documents.download');
-});
-
-// =====================================
-// Fraud Verification Routes
-// Public customer verification links
-// =====================================
-
-Route::get('/fraud/verify/{token}', [FraudProtectionController::class, 'showVerification'])
-    ->name('fraud.verify.show');
-
-Route::post('/fraud/verify/{token}', [FraudProtectionController::class, 'verifyTransaction'])
-    ->name('fraud.verify.submit');
-
-// Feature 6: Staff Account Opening Management
-Route::middleware('staff')->group(function () {
+    // Feature 6 - Staff Account Opening Management
     Route::get('/staff/account-opening-applications', [AccountOpeningController::class, 'staffIndex'])
         ->name('staff.account-opening.index');
 
@@ -296,9 +235,81 @@ Route::middleware('staff')->group(function () {
 
     Route::post('/staff/account-opening-applications/{id}/resend-password', [AccountOpeningController::class, 'resendPasswordSetup'])
         ->name('staff.account-opening.password.resend');
+
+    // F15 - Staff Virtual Card Management
+    Route::get('/staff/virtual-cards', [VirtualCardController::class, 'staffIndex'])
+        ->name('staff.virtual-cards.index');
+
+    Route::post('/staff/virtual-cards', [VirtualCardController::class, 'staffStore'])
+        ->name('staff.virtual-cards.store');
+
+    Route::patch('/staff/virtual-cards/{id}/freeze', [VirtualCardController::class, 'staffToggleFreeze'])
+        ->name('staff.virtual-cards.freeze');
+
+    Route::patch('/staff/virtual-cards/{id}/limit', [VirtualCardController::class, 'staffUpdateLimit'])
+        ->name('staff.virtual-cards.limit');
+
 });
 
-// Feature 6: Applicant Password Setup
+// Customer Fixed Deposits - Feature 10
+Route::middleware('customer')->group(function () {
+
+    Route::get('/fixed-deposits', [FixedDepositController::class, 'index'])
+        ->name('fixed-deposits.index');
+
+    Route::get('/fixed-deposits/create', [FixedDepositController::class, 'create'])
+        ->name('fixed-deposits.create');
+
+    Route::post('/fixed-deposits', [FixedDepositController::class, 'store'])
+        ->name('fixed-deposits.store');
+
+});
+
+// Bill Payment and Mobile Recharge
+Route::middleware('customer')->group(function () {
+
+    Route::get('/bill-payments', [BillPaymentController::class, 'showBillPaymentForm'])
+        ->name('bill-payments.create');
+
+    Route::post('/bill-payments', [BillPaymentController::class, 'processBillPayment'])
+        ->name('bill-payments.store');
+
+    Route::get('/mobile-recharges', [BillPaymentController::class, 'showRechargeForm'])
+        ->name('mobile-recharges.create');
+
+    Route::post('/mobile-recharges', [BillPaymentController::class, 'processRecharge'])
+        ->name('mobile-recharges.store');
+
+});
+
+// Customer Loan Applications - Feature 7
+Route::middleware('customer')->group(function () {
+
+    Route::get('/loan-applications', [LoanController::class, 'index'])
+        ->name('loan-applications.index');
+
+    Route::get('/loan-applications/create', [LoanController::class, 'create'])
+        ->name('loan-applications.create');
+
+    Route::post('/loan-applications', [LoanController::class, 'store'])
+        ->name('loan-applications.store');
+
+    Route::get('/loan-applications/{id}', [LoanController::class, 'show'])
+        ->name('loan-applications.show');
+
+    Route::get('/loan-applications/documents/{id}/download', [LoanController::class, 'downloadDocument'])
+        ->name('loan-applications.documents.download');
+
+});
+
+// Fraud Verification - Public Customer Link
+Route::get('/fraud/verify/{token}', [FraudProtectionController::class, 'showVerification'])
+    ->name('fraud.verify.show');
+
+Route::post('/fraud/verify/{token}', [FraudProtectionController::class, 'verifyTransaction'])
+    ->name('fraud.verify.submit');
+
+// Feature 6 - Applicant Password Setup
 Route::get('/account-opening/set-password/{token}', [
     \App\Http\Controllers\AccountOpeningPasswordController::class,
     'show'
@@ -308,3 +319,40 @@ Route::post('/account-opening/set-password', [
     \App\Http\Controllers\AccountOpeningPasswordController::class,
     'update'
 ])->name('account-opening.password.update');
+
+// F20 - Scheduled Transfers
+Route::middleware('customer')->group(function () {
+
+    Route::get('/scheduled-transfers', [ScheduledTransferController::class, 'index'])
+        ->name('scheduled-transfers.index');
+
+    Route::get('/scheduled-transfers/create', [ScheduledTransferController::class, 'create'])
+        ->name('scheduled-transfers.create');
+
+    Route::post('/scheduled-transfers', [ScheduledTransferController::class, 'createSchedule'])
+        ->name('scheduled-transfers.store');
+
+    Route::get('/scheduled-transfers/{id}/edit', [ScheduledTransferController::class, 'edit'])
+        ->name('scheduled-transfers.edit');
+
+    Route::put('/scheduled-transfers/{id}', [ScheduledTransferController::class, 'modifySchedule'])
+        ->name('scheduled-transfers.update');
+
+    Route::post('/scheduled-transfers/{id}/pause', [ScheduledTransferController::class, 'pauseSchedule'])
+        ->name('scheduled-transfers.pause');
+
+    Route::post('/scheduled-transfers/{id}/resume', [ScheduledTransferController::class, 'resumeSchedule'])
+        ->name('scheduled-transfers.resume');
+
+    Route::post('/scheduled-transfers/{id}/cancel', [ScheduledTransferController::class, 'cancelSchedule'])
+        ->name('scheduled-transfers.cancel');
+
+});
+
+// F15 - Customer Virtual Cards
+Route::middleware('customer')->group(function () {
+
+    Route::get('/virtual-cards', [VirtualCardController::class, 'index'])
+        ->name('virtual-cards.index');
+
+});

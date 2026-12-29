@@ -8,12 +8,15 @@ use Illuminate\Http\Request;
 class SavedReceiverController extends Controller
 {
     
-  public function index()
-  {
-      $receivers = \App\Models\SavedReceiver::latest()->get();
+  public function index(Request $request)
+{
+    $receivers = $request->user()
+        ->savedReceivers()
+        ->latest()
+        ->get();
 
-      return view('saved-receivers.index', compact('receivers'));
-  }
+    return view('saved-receivers.index', compact('receivers'));
+}
 
 
     public function create()
@@ -68,15 +71,30 @@ class SavedReceiverController extends Controller
             ->with('success', 'Receiver updated successfully!');
     }
 
-    public function destroy(Request $request, $id)
-    {
-        $receiver = $request->user()
-            ->savedReceivers()
-            ->findOrFail($id);
+    
+public function destroy(Request $request, $id)
+{
+    $receiver = $request->user()
+        ->savedReceivers()
+        ->findOrFail($id);
 
-        $receiver->delete();
+    // Check whether this receiver is used
+    // by any scheduled transfer
+    $hasScheduledTransfers = \App\Models\ScheduledTransfer::where(
+        'receiver_id',
+        $receiver->id
+    )->exists();
 
+    if ($hasScheduledTransfers) {
         return redirect()->route('saved-receivers.index')
-            ->with('success', 'Receiver deleted successfully!');
+            ->with('error',
+                'Cannot delete this receiver because it is associated with a scheduled transfer. Cancel or remove the associated schedule first.');
     }
+
+    $receiver->delete();
+
+    return redirect()->route('saved-receivers.index')
+        ->with('success', 'Receiver deleted successfully!');
+    }
+
 }

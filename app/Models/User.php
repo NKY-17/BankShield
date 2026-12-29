@@ -56,6 +56,12 @@ class User extends Authenticatable
         return $this->hasMany(SavedReceiver::class);
     }
 
+    // Scheduled transfers belonging to this user
+    public function scheduledTransfers(): HasMany
+    {
+        return $this->hasMany(ScheduledTransfer::class);
+    }
+
     // Customer profile belonging to this user
     public function customer(): HasOne
     {
@@ -66,6 +72,12 @@ class User extends Authenticatable
     public function assignedFraudCases(): HasMany
     {
         return $this->hasMany(FraudCase::class, 'assigned_to');
+    }
+
+    // Live notifications belonging to this user
+    public function userNotifications(): HasMany
+    {
+        return $this->hasMany(UserNotification::class);
     }
 
     // Loan applications reviewed by this staff member

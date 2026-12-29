@@ -11,8 +11,8 @@ class CustomerMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         if (!auth()->check()) {
-            return redirect()->route('login');
-        }
+          return redirect()->route('customer.login');
+}
 
         if (auth()->user()->role !== 'customer') {
             abort(403, 'Access denied. Customers only.');
