@@ -641,12 +641,6 @@
 
             <div class="nav-section">BANKING OPERATIONS</div>
 
-            <a href="{{ route('fixed-deposits.index') }}"
-               class="nav-link {{ request()->routeIs('fixed-deposits.*') ? 'active' : '' }}">
-                <span class="nav-icon">◇</span>
-                Fixed Deposits
-            </a>
-
             <a href="{{ route('staff.loan-applications.index') }}"
                class="nav-link {{ request()->routeIs('staff.loan-applications.*') ? 'active' : '' }}">
                 <span class="nav-icon">▤</span>
@@ -670,6 +664,11 @@
                class="nav-link {{ request()->routeIs('saved-receivers.*') ? 'active' : '' }}">
                 <span class="nav-icon">♧</span>
                 Saved Receivers
+            </a>
+            <a href="{{ route('branch-atm-map.index') }}"
+               class="nav-link {{ request()->routeIs('branch-atm-map.*') ? 'active' : '' }}">
+               <span class="nav-icon">⌖</span>
+                 Branches & ATMs
             </a>
 
             <div class="nav-section">SECURITY & SUPPORT</div>
@@ -729,6 +728,11 @@
                class="nav-link {{ request()->routeIs('virtual-cards.*') ? 'active' : '' }}">
                 <span class="nav-icon">▣</span>
                 My Virtual Cards
+            </a>
+            <a href="{{ route('branch-atm-map.index') }}"
+               class="nav-link {{ request()->routeIs('branch-atm-map.*') ? 'active' : '' }}">
+               <span class="nav-icon">⌖</span>
+                Branches & ATMs
             </a>
 
             <div class="nav-section">SUPPORT</div>

@@ -19,6 +19,7 @@ use App\Http\Controllers\AgentChatController;
 use App\Http\Controllers\TransactionHistoryController;
 use App\Http\Controllers\ScheduledTransferController;
 use App\Http\Controllers\VirtualCardController;
+use App\Http\Controllers\BranchAtmController;
 
 // F16 - Live Support Chat Demo Routes
 require __DIR__.'/f16-demo.php';
@@ -355,4 +356,9 @@ Route::middleware('customer')->group(function () {
     Route::get('/virtual-cards', [VirtualCardController::class, 'index'])
         ->name('virtual-cards.index');
 
+});
+// Feature 8: Branch & ATM Map (Staff and Customers)
+Route::middleware('auth')->group(function () {
+    Route::get('/branch-atm-map', [BranchAtmController::class, 'index'])
+        ->name('branch-atm-map.index');
 });
