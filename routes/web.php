@@ -18,6 +18,7 @@ use App\Http\Controllers\AgentChatController;
 use App\Http\Controllers\TransactionHistoryController;
 use App\Http\Controllers\ScheduledTransferController;
 use App\Http\Controllers\VirtualCardController;
+use App\Http\Controllers\MoneyTransferController;
 
 // Temporary F16 Demo Routes
 require __DIR__.'/f16-demo.php';
@@ -53,6 +54,46 @@ Route::middleware('auth')->group(function () {
 
     Route::patch('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])
         ->name('notifications.read-all');
+
+});
+
+// Money Transfer with OTP
+Route::middleware('customer')->group(function () {
+
+    Route::get('/money-transfer',
+        [MoneyTransferController::class, 'showTransferForm'])
+        ->name('money-transfer.create');
+
+    Route::post('/money-transfer/verify-otp',
+    [MoneyTransferController::class, 'verifyOTP'])
+    ->name('money-transfer.verify-otp');
+
+    // Initiate money transfer
+Route::post('/money-transfer', [MoneyTransferController::class, 'initiateTransfer'])
+    ->name('money-transfer.initiate');
+
+// Complete money transfer
+Route::post('/money-transfer/complete', [MoneyTransferController::class, 'completeTransfer'])
+    ->name('money-transfer.complete');
+
+    // Download money transfer receipt
+Route::get('/money-transfer/receipt/{receipt}', function (\App\Models\Receipt $receipt) {
+
+    $customer = \Illuminate\Support\Facades\Auth::user()->customer;
+    $transaction = $receipt->transaction;
+
+    abort_unless(
+        $customer &&
+        $transaction &&
+        $transaction->status === 'completed' &&
+        $transaction->senderAccount &&
+        $transaction->senderAccount->customer_id == $customer->id,
+        403
+    );
+
+    return $receipt->downloadReceipt();
+
+})->name('money-transfer.receipt');
 
 });
 
