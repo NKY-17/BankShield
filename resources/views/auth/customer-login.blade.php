@@ -139,6 +139,25 @@
             background: #1e40af;
         }
 
+        .open-account {
+            display: block;
+            width: 100%;
+            padding: 13px;
+            margin-top: 15px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            text-align: center;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .open-account:hover {
+            background: #dbeafe;
+        }
+
         .error {
             background: #fef2f2;
             border: 1px solid #fecaca;
@@ -234,6 +253,10 @@
             Sign In
         </button>
     </form>
+
+    <a href="{{ route('account-opening.create') }}" class="open-account">
+        New to BankShield? Open a Bank Account
+    </a>
 
     <div class="footer">
         © 2026 BankShield. All rights reserved.

@@ -13,15 +13,27 @@ use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\FixedDepositController;
 use App\Http\Controllers\BillPaymentController;
 use App\Http\Controllers\LoanController;
+use App\Http\Controllers\AccountOpeningController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\AgentChatController;
 use App\Http\Controllers\TransactionHistoryController;
 use App\Http\Controllers\ScheduledTransferController;
 use App\Http\Controllers\VirtualCardController;
+use App\Http\Controllers\BranchAtmController;
 use App\Http\Controllers\MoneyTransferController;
 
-// Temporary F16 Demo Routes
+// F16 - Live Support Chat Demo Routes
 require __DIR__.'/f16-demo.php';
+
+// Feature 6 - Public Online Account Opening
+Route::get('/account-opening', [AccountOpeningController::class, 'create'])
+    ->name('account-opening.create');
+
+Route::post('/account-opening', [AccountOpeningController::class, 'store'])
+    ->name('account-opening.store');
+
+Route::get('/account-opening/track/{tracking_token}', [AccountOpeningController::class, 'track'])
+    ->name('account-opening.track');
 
 // Homepage
 Route::get('/', function () {
@@ -161,10 +173,10 @@ Route::middleware(['auth', 'f16.demo.staff'])->group(function () {
 
 });
 
-// Admin and Staff Protected Routes
+// Staff Protected Routes
 Route::middleware('staff')->group(function () {
 
-    // Customer Management
+    // Customer Management - Feature 9
     Route::get('/customers', [CustomerController::class, 'index'])
         ->name('customers.index');
 
@@ -183,7 +195,7 @@ Route::middleware('staff')->group(function () {
     Route::get('/customers/search', [CustomerController::class, 'search'])
         ->name('customers.search');
 
-    // Account Management
+    // Account Management - Feature 9
     Route::get('/accounts', [AccountController::class, 'index'])
         ->name('accounts.index');
 
@@ -225,7 +237,7 @@ Route::middleware('staff')->group(function () {
     Route::put('/fraud/settings', [FraudSettingController::class, 'update'])
         ->name('fraud.settings.update');
 
-    // Staff Loan Application Review
+    // Staff Loan Application Review - Feature 7
     Route::get('/staff/loan-applications', [LoanController::class, 'staffIndex'])
         ->name('staff.loan-applications.index');
 
@@ -241,9 +253,47 @@ Route::middleware('staff')->group(function () {
     Route::get('/staff/loan-applications/documents/{id}/download', [LoanController::class, 'downloadDocument'])
         ->name('staff.loan-applications.documents.download');
 
+    // Feature 6 - Staff Account Opening Management
+    Route::get('/staff/account-opening-applications', [AccountOpeningController::class, 'staffIndex'])
+        ->name('staff.account-opening.index');
+
+    Route::get('/staff/account-opening-applications/{id}', [AccountOpeningController::class, 'staffShow'])
+        ->name('staff.account-opening.show');
+
+    Route::post('/staff/account-opening-applications/{id}/meeting', [AccountOpeningController::class, 'scheduleMeeting'])
+        ->name('staff.account-opening.meeting');
+
+    Route::get('/staff/account-opening-applications/{id}/nid/{side}', [AccountOpeningController::class, 'downloadNid'])
+        ->name('staff.account-opening.nid');
+
+    Route::post('/staff/account-opening-applications/{id}/kyc', [AccountOpeningController::class, 'updateKyc'])
+        ->name('staff.account-opening.kyc');
+
+    Route::post('/staff/account-opening-applications/{id}/approve', [AccountOpeningController::class, 'approve'])
+        ->name('staff.account-opening.approve');
+
+    Route::post('/staff/account-opening-applications/{id}/reject', [AccountOpeningController::class, 'reject'])
+        ->name('staff.account-opening.reject');
+
+    Route::post('/staff/account-opening-applications/{id}/resend-password', [AccountOpeningController::class, 'resendPasswordSetup'])
+        ->name('staff.account-opening.password.resend');
+
+    // F15 - Staff Virtual Card Management
+    Route::get('/staff/virtual-cards', [VirtualCardController::class, 'staffIndex'])
+        ->name('staff.virtual-cards.index');
+
+    Route::post('/staff/virtual-cards', [VirtualCardController::class, 'staffStore'])
+        ->name('staff.virtual-cards.store');
+
+    Route::patch('/staff/virtual-cards/{id}/freeze', [VirtualCardController::class, 'staffToggleFreeze'])
+        ->name('staff.virtual-cards.freeze');
+
+    Route::patch('/staff/virtual-cards/{id}/limit', [VirtualCardController::class, 'staffUpdateLimit'])
+        ->name('staff.virtual-cards.limit');
+
 });
 
-// Customer Fixed Deposits
+// Customer Fixed Deposits - Feature 10
 Route::middleware('customer')->group(function () {
 
     Route::get('/fixed-deposits', [FixedDepositController::class, 'index'])
@@ -274,7 +324,7 @@ Route::middleware('customer')->group(function () {
 
 });
 
-// Customer Loan Applications
+// Customer Loan Applications - Feature 7
 Route::middleware('customer')->group(function () {
 
     Route::get('/loan-applications', [LoanController::class, 'index'])
@@ -301,57 +351,43 @@ Route::get('/fraud/verify/{token}', [FraudProtectionController::class, 'showVeri
 Route::post('/fraud/verify/{token}', [FraudProtectionController::class, 'verifyTransaction'])
     ->name('fraud.verify.submit');
 
+// Feature 6 - Applicant Password Setup
+Route::get('/account-opening/set-password/{token}', [
+    \App\Http\Controllers\AccountOpeningPasswordController::class,
+    'show'
+])->name('account-opening.password.show');
+
+Route::post('/account-opening/set-password', [
+    \App\Http\Controllers\AccountOpeningPasswordController::class,
+    'update'
+])->name('account-opening.password.update');
+
 // F20 - Scheduled Transfers
 Route::middleware('customer')->group(function () {
 
-    Route::get('/scheduled-transfers',
-        [ScheduledTransferController::class, 'index'])
+    Route::get('/scheduled-transfers', [ScheduledTransferController::class, 'index'])
         ->name('scheduled-transfers.index');
 
-    Route::get('/scheduled-transfers/create',
-        [ScheduledTransferController::class, 'create'])
+    Route::get('/scheduled-transfers/create', [ScheduledTransferController::class, 'create'])
         ->name('scheduled-transfers.create');
 
-    Route::post('/scheduled-transfers',
-        [ScheduledTransferController::class, 'createSchedule'])
+    Route::post('/scheduled-transfers', [ScheduledTransferController::class, 'createSchedule'])
         ->name('scheduled-transfers.store');
 
-    Route::get('/scheduled-transfers/{id}/edit',
-        [ScheduledTransferController::class, 'edit'])
+    Route::get('/scheduled-transfers/{id}/edit', [ScheduledTransferController::class, 'edit'])
         ->name('scheduled-transfers.edit');
 
-    Route::put('/scheduled-transfers/{id}',
-        [ScheduledTransferController::class, 'modifySchedule'])
+    Route::put('/scheduled-transfers/{id}', [ScheduledTransferController::class, 'modifySchedule'])
         ->name('scheduled-transfers.update');
 
-    Route::post('/scheduled-transfers/{id}/pause',
-        [ScheduledTransferController::class, 'pauseSchedule'])
+    Route::post('/scheduled-transfers/{id}/pause', [ScheduledTransferController::class, 'pauseSchedule'])
         ->name('scheduled-transfers.pause');
 
-    Route::post('/scheduled-transfers/{id}/resume',
-        [ScheduledTransferController::class, 'resumeSchedule'])
+    Route::post('/scheduled-transfers/{id}/resume', [ScheduledTransferController::class, 'resumeSchedule'])
         ->name('scheduled-transfers.resume');
 
-    Route::post('/scheduled-transfers/{id}/cancel',
-        [ScheduledTransferController::class, 'cancelSchedule'])
+    Route::post('/scheduled-transfers/{id}/cancel', [ScheduledTransferController::class, 'cancelSchedule'])
         ->name('scheduled-transfers.cancel');
-
-});
-
-// F15 - Staff Virtual Card Management
-Route::middleware('staff')->group(function () {
-
-    Route::get('/staff/virtual-cards', [VirtualCardController::class, 'staffIndex'])
-        ->name('staff.virtual-cards.index');
-
-    Route::post('/staff/virtual-cards', [VirtualCardController::class, 'staffStore'])
-        ->name('staff.virtual-cards.store');
-
-    Route::patch('/staff/virtual-cards/{id}/freeze', [VirtualCardController::class, 'staffToggleFreeze'])
-        ->name('staff.virtual-cards.freeze');
-
-    Route::patch('/staff/virtual-cards/{id}/limit', [VirtualCardController::class, 'staffUpdateLimit'])
-        ->name('staff.virtual-cards.limit');
 
 });
 
@@ -361,4 +397,9 @@ Route::middleware('customer')->group(function () {
     Route::get('/virtual-cards', [VirtualCardController::class, 'index'])
         ->name('virtual-cards.index');
 
+});
+// Feature 8: Branch & ATM Map (Staff and Customers)
+Route::middleware('auth')->group(function () {
+    Route::get('/branch-atm-map', [BranchAtmController::class, 'index'])
+        ->name('branch-atm-map.index');
 });
